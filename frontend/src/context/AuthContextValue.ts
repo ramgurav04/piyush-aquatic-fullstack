@@ -26,7 +26,9 @@ export interface AuthContextType {
     },
   ) => Promise<User>;
   registerCustomer: (input: CustomerRegistration) => Promise<User>;
-  updateProfile: (changes: Pick<User, 'name' | 'phone' | 'businessName' | 'businessDetails'>) => void;
+  updateProfile: (
+    changes: Pick<User, 'name' | 'phone' | 'businessName' | 'businessDetails'>
+  ) => Promise<User>;
   logout: () => Promise<void>;
 }
 

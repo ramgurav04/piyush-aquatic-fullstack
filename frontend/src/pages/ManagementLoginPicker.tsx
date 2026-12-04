@@ -1,11 +1,12 @@
 import React from 'react';
 import { ArrowRight, ShieldCheck, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export const ManagementLoginPicker: React.FC = () => (
   <main className="auth-page">
     <section className="auth-card">
-      <Link className="auth-brand" to="/"><span className="brand-mark">PA</span><span>Piyush <b>Aquatic</b></span></Link>
+      <div className="auth-card-top"><Link className="auth-brand" to="/"><span className="brand-mark">PA</span><span>Piyush <b>Aquatic</b></span></Link><ThemeToggle /></div>
       <span className="eyebrow">RESTRICTED FARM ACCESS</span>
       <h1>Farm team sign in</h1>
       <p className="auth-subtitle">Choose your assigned internal workspace. These options are separate from customer accounts.</p>

@@ -77,3 +77,42 @@ CREATE TABLE IF NOT EXISTS work_assignments (
   CONSTRAINT fk_assignment_admin FOREIGN KEY (created_by_id) REFERENCES farm_users(id),
   CONSTRAINT chk_assignment_status CHECK (status IN ('OPEN', 'IN_PROGRESS', 'COMPLETED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS customer_accounts (
+  id VARCHAR(100) PRIMARY KEY,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  full_name VARCHAR(120) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  account_type VARCHAR(20) NOT NULL,
+  business_name VARCHAR(160),
+  business_details VARCHAR(1000),
+  password_hash VARCHAR(100) NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_customer_account_type CHECK (account_type IN ('INDIVIDUAL', 'BUSINESS'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS customer_orders (
+  id VARCHAR(100) PRIMARY KEY,
+  customer_id VARCHAR(100) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  note VARCHAR(1000),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_customer_orders_owner_created (customer_id, created_at),
+  KEY idx_customer_orders_status_created (status, created_at),
+  CONSTRAINT fk_customer_order_account FOREIGN KEY (customer_id) REFERENCES customer_accounts(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS customer_order_items (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  enquiry_id VARCHAR(100) NOT NULL,
+  product_id VARCHAR(100) NOT NULL,
+  species_id VARCHAR(100) NOT NULL,
+  product_name VARCHAR(120) NOT NULL,
+  quantity INTEGER NOT NULL,
+  KEY idx_customer_order_items_enquiry (enquiry_id),
+  CONSTRAINT fk_customer_order_item_order FOREIGN KEY (enquiry_id) REFERENCES customer_orders(id),
+  CONSTRAINT chk_customer_order_item_quantity CHECK (quantity BETWEEN 1 AND 99)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

@@ -42,7 +42,7 @@ BOOTSTRAP_ADMIN_NAME=Farm Administrator
 
 TiDB Cloud requires TLS. Keep certificate verification enabled (`sslMode=VERIFY_IDENTITY`); Java's normal trusted CA store is used, and no separate `isrgrootx1.pem` file is required. Do not copy credentials into source files, frontend configuration, tickets, or chat. `DATABASE_POOL_MAX` can tune the pool (default `5`); `DATABASE_MAX_LIFETIME`, `DATABASE_KEEPALIVE_TIME`, and `DATABASE_CONNECTION_TIMEOUT` configure HikariCP for Serverless idle timeouts.
 
-On startup, `schema-tidb.sql` creates the API's tables if missing. It is not a migration tool for altering existing tables. The API currently persists species/catalog listings, breeding batches, stock records, staff accounts, and assignments. Customer accounts, orders, water readings, and other farm operations remain demo/local-only and do not yet have API persistence.
+On startup, `schema-tidb.sql` creates the API's tables if missing. It is not a migration tool for altering existing tables. The API persists species/catalog listings, breeding batches, stock records, staff accounts, assignments, customer accounts, and customer enquiries. The customer schema uses separate `customer_accounts` and `customer_orders`/`customer_order_items` tables; it does not reuse or modify `farm_users`. Review and execute the additive statements in `schema-tidb.sql` on an existing TiDB database before customer API traffic. Do not run it as a data-copy or destructive migration. Water readings and several operational modules remain demo/local-only.
 
 ## Deployment configuration
 
@@ -75,6 +75,15 @@ For a container image, run `docker build -t piyush-aquatic-api .` from this dire
 | `POST` | `/api/v1/auth/login` | Sign in and create a server session |
 | `GET` | `/api/v1/auth/me` | Read the current management session |
 | `POST` | `/api/v1/auth/logout` | End the current management session |
+| `GET` | `/api/v1/customer-auth/csrf` | Obtain a CSRF token for public customer or state-changing customer calls |
+| `POST` | `/api/v1/customer-auth/signup` | Create a normalized, BCrypt-protected customer account |
+| `POST` | `/api/v1/customer-auth/login` | Sign in a customer and create a server session |
+| `GET` | `/api/v1/customer-auth/me` | Restore/read the current customer session |
+| `PUT` | `/api/v1/customer-auth/profile` | Update the signed-in customer's profile |
+| `POST` | `/api/v1/customer-auth/logout` | End the current customer session |
+| `POST`, `GET` | `/api/v1/customer/orders` | Submit or list the signed-in customer's enquiries only |
+| `GET` | `/api/v1/admin/customers` | List customer accounts for administrators |
+| `GET`, `PATCH` | `/api/v1/admin/orders/{id}` | List all enquiries or update an allowed status as an administrator |
 | `GET` | `/api/v1/catalog` | Read catalog products with available stock |
 | `GET` | `/api/v1/catalog/{id}` | Read one catalog product |
 | `GET` | `/actuator/health` | Public deployment health check |

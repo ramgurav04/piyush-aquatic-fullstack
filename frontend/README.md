@@ -21,7 +21,9 @@ Run `npm run lint`, `npm test`, and `npm run build` for validation. The active a
 
 The public landing page, catalog, product detail, cart, and customer dashboard query the catalog API through the selected fish service. API mode reflects species/listings and sellable stock entered by an administrator; mock mode uses the browser-local sample service. The admin can create species/listings, breeding batches, stock records, staff accounts, and assignments. Staff users can view and update their own assigned work.
 
-Admin and staff sign in at `/management/login` with backend username/password accounts. Bootstrap the first admin using backend environment variables; the server stores BCrypt password hashes and uses role-protected sessions with CSRF protection. Customer registration, customer authentication, carts, and enquiries are still demo/browser-local features and are not persisted by the API.
+Admin and staff sign in at `/management/login` with backend username/password accounts. Bootstrap the first admin using backend environment variables; the server stores BCrypt password hashes and uses role-protected sessions with CSRF protection. In API mode, customer registration, login, session restoration, profile updates, logout, cart enquiry submission, customer enquiry history, and admin customer/enquiry review use the backend. In mock mode, these flows remain browser-local and do not contact the API. Customer credentials are never stored in browser local storage.
+
+The shared theme is persisted under `piyush-public-theme`, follows system preference on first visit, and is available throughout public, auth, customer, staff, and admin screens. The app does not implement email verification or password recovery.
 
 Mock-mode demo accounts:
 

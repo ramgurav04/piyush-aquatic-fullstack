@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PublicNavbar } from './PublicNavbar';
+import { ThemeProvider } from '@/context/ThemeProvider';
 
 afterEach(() => {
   cleanup();
@@ -11,7 +12,7 @@ afterEach(() => {
 
 describe('public navbar theme toggle', () => {
   it('switches themes and remembers the selection', () => {
-    render(<MemoryRouter><PublicNavbar /></MemoryRouter>);
+    render(<ThemeProvider><MemoryRouter><PublicNavbar /></MemoryRouter></ThemeProvider>);
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
 

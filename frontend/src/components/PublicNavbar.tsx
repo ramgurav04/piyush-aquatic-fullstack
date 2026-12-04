@@ -1,20 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Fish, Menu, Moon, Sun, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Fish, Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-const THEME_STORAGE_KEY = 'piyush-public-theme';
+import { ThemeToggle } from './ThemeToggle';
 
 export const PublicNavbar: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkTheme, setDarkTheme] = useState(
-    () => window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark'
-  );
-
-  useEffect(() => {
-    const theme = darkTheme ? 'dark' : 'light';
-    document.documentElement.dataset.publicTheme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [darkTheme]);
 
   return (
     <header className="public-nav">
@@ -30,16 +20,7 @@ export const PublicNavbar: React.FC = () => {
         <a href="/#collection" onClick={() => setMenuOpen(false)}>Fish Collection</a>
         <a href="/#about" onClick={() => setMenuOpen(false)}>About</a>
         <a href="/#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-        <button
-          className="theme-toggle"
-          type="button"
-          aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'}
-          aria-pressed={darkTheme}
-          onClick={() => setDarkTheme((current) => !current)}
-        >
-          {darkTheme ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-          <span>{darkTheme ? 'Light mode' : 'Dark mode'}</span>
-        </button>
+        <ThemeToggle showLabel />
         <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
         <Link to="/signup" className="nav-cta" onClick={() => setMenuOpen(false)}>Create account</Link>
       </nav>

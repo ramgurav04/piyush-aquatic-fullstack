@@ -12,6 +12,7 @@ export interface User {
   businessDetails?: string;
   phone?: string;
   avatarUrl?: string;
+  active?: boolean;
 }
 
 export interface AuthState {
