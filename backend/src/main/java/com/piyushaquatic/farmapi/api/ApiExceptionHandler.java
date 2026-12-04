@@ -6,6 +6,8 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.authentication.DisabledException;
+import com.piyushaquatic.farmapi.service.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,6 +18,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+  @ExceptionHandler(CustomerService.DuplicateEmailException.class)
+  public ResponseEntity<AdminDtos.ApiError> handleDuplicateCustomerEmail() {
+    return ResponseEntity.status(HttpStatus.CONFLICT)
+        .body(new AdminDtos.ApiError("An account with this email already exists.", null));
+  }
+
+  @ExceptionHandler({CustomerService.InactiveCustomerException.class, DisabledException.class})
+  public ResponseEntity<AdminDtos.ApiError> handleInactiveCustomer() {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        .body(new AdminDtos.ApiError("This customer account is inactive.", null));
+  }
+
   @ExceptionHandler(AuthenticationException.class)
   public ResponseEntity<AdminDtos.ApiError> handleAuthentication(AuthenticationException exception) {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

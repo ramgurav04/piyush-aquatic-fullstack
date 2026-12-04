@@ -1,44 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { CartItem, CustomerOrder, OrderStatus } from '@/domain/orders/order';
 import { useAuth } from '@/hooks/useAuth';
-import { cartService, orderService, fishService } from '@/services';
+import { cartService, fishService, orderService } from '@/services';
+import { getServiceErrorMessage } from '@/services/http/errorMessage';
 import { CommerceContext } from './CommerceContextValue';
 
 export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const customerId = user?.role === 'CUSTOMER' ? user.id : undefined;
-
   const [cart, setCart] = useState<CartItem[]>(() => cartService.getCart(customerId));
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
-  // Sync cart and orders when user/customerId changes
   useEffect(() => {
     let active = true;
 
     const syncCommerceData = async () => {
-      const items = cartService.getCart(customerId);
+      setCart(cartService.getCart(customerId));
+      if (isAuthLoading) return;
+      if (!user || user.role === 'STAFF') {
+        setOrders([]);
+        setOrdersError(null);
+        setIsLoadingOrders(false);
+        return;
+      }
+
+      setIsLoadingOrders(true);
+      setOrdersError(null);
       try {
-        const fetched = customerId
-          ? await orderService.getCustomerOrders(customerId)
+        const fetched = user.role === 'CUSTOMER'
+          ? await orderService.getCustomerOrders(user.id)
           : await orderService.getOrders();
-        if (active) {
-          setCart(items);
-          setOrders(fetched);
-        }
-      } catch (e) {
-        if (active) {
-          setCart(items);
-        }
-        console.warn('Failed to load orders:', e);
+        if (active) setOrders(fetched);
+      } catch (error) {
+        if (active) setOrdersError(getServiceErrorMessage(error));
+      } finally {
+        if (active) setIsLoadingOrders(false);
       }
     };
 
     void syncCommerceData();
-
     return () => {
       active = false;
     };
-  }, [customerId]);
+  }, [customerId, isAuthLoading, user]);
 
   const updateCartState = (next: CartItem[]) => {
     setCart(next);
@@ -74,80 +80,48 @@ export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     updateCartState(cart.filter((item) => item.fishId !== fishId));
   };
 
-  const placeEnquiry = (enquiryCustomerId: string, note: string): CustomerOrder => {
-    if (!cart.length) {
-      throw new Error('Your enquiry list is empty.');
-    }
+  const placeEnquiry = async (enquiryCustomerId: string, note: string): Promise<CustomerOrder> => {
+    if (!cart.length) throw new Error('Your enquiry list is empty.');
 
-    const orderId = `DEMO-ORD-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder: CustomerOrder = {
-      id: orderId,
-      customerId: enquiryCustomerId,
-      createdAt: new Date().toISOString(),
-      status: 'PENDING',
-      items: cart.map((item) => ({
-        fishId: item.fishId,
-        fishName: item.fishId,
-        quantity: item.quantity,
-      })),
-      note: note.trim() || undefined,
-      totalEstimatedPrice: 'On Enquiry',
-    };
-
-    void (async () => {
-      try {
-        const catalog = await fishService.getCatalog();
-        const fullItems = cart.map((item) => {
-          const match = catalog.find((c) => c.id === item.fishId);
-          return {
-            fishId: item.fishId,
-            fishName: match?.name || item.fishId,
-            quantity: item.quantity,
-          };
-        });
-        await orderService.createOrder({
-          customerId: enquiryCustomerId,
-          items: fullItems,
-          note,
-        });
-        const all = enquiryCustomerId
-          ? await orderService.getCustomerOrders(enquiryCustomerId)
-          : await orderService.getOrders();
-        setOrders(all);
-      } catch (err) {
-        console.warn('Error syncing order to service:', err);
+    const catalog = await fishService.getCatalog();
+    const items = cart.map((item) => {
+      const product = catalog.find((entry) => entry.id === item.fishId || entry.speciesId === item.fishId);
+      if (!product) {
+        throw new Error('A selected fish is no longer available in the catalog. Remove it and try again.');
       }
-    })();
-
+      return { fishId: product.id, fishName: product.name, quantity: item.quantity };
+    });
+    const newOrder = await orderService.createOrder({
+      customerId: enquiryCustomerId,
+      items,
+      note: note.trim() || undefined,
+    });
     updateCartState([]);
-    setOrders((prev) => [newOrder, ...prev]);
+    setOrders((previous) => [newOrder, ...previous]);
+    setOrdersError(null);
     return newOrder;
   };
 
-  const updateOrderStatus = (orderId: string, nextStatus: OrderStatus) => {
-    setOrders((prev) =>
-      prev.map((ord) => (ord.id === orderId ? { ...ord, status: nextStatus } : ord))
-    );
-    void (async () => {
-      try {
-        await orderService.updateOrderStatus(orderId, nextStatus);
-        const all = customerId ? await orderService.getCustomerOrders(customerId) : await orderService.getOrders();
-        setOrders(all);
-      } catch (err) {
-        console.warn('Error updating order status in service:', err);
-      }
-    })();
+  const updateOrderStatus = async (orderId: string, nextStatus: OrderStatus): Promise<void> => {
+    const updated = await orderService.updateOrderStatus(orderId, nextStatus);
+    setOrders((previous) => previous.map((order) => order.id === updated.id ? updated : order));
   };
 
-  const value = {
-    cart,
-    orders,
-    addToCart,
-    setQuantity,
-    removeFromCart,
-    placeEnquiry,
-    updateOrderStatus,
-  };
-
-  return <CommerceContext.Provider value={value}>{children}</CommerceContext.Provider>;
+  return (
+    <CommerceContext.Provider
+      value={{
+        cart,
+        orders,
+        isLoadingOrders,
+        ordersError,
+        addToCart,
+        setQuantity,
+        removeFromCart,
+        placeEnquiry,
+        updateOrderStatus,
+      }}
+    >
+      {children}
+    </CommerceContext.Provider>
+  );
 };

@@ -75,8 +75,12 @@ public class SecurityConfiguration {
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/api/v1/catalog/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/customer-auth/csrf").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/v1/customer-auth/signup", "/api/v1/customer-auth/login").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").hasAnyRole("ADMIN", "STAFF")
             .requestMatchers("/api/v1/auth/**").authenticated()
+            .requestMatchers("/api/v1/customer-auth/**", "/api/v1/customer/**").hasRole("CUSTOMER")
             .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
             .requestMatchers("/api/v1/staff/**").hasRole("STAFF")
             .anyRequest().denyAll())

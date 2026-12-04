@@ -3,38 +3,49 @@ import type { User } from '@/domain/users/user';
 import { authService } from '@/services';
 import { apiConfig } from '@/services/apiConfig';
 import { httpManagementAuthService } from '@/services/http/httpManagementAuthService';
+import { httpCustomerAuthService } from '@/services/http/httpCustomerAuthService';
 import { getServiceErrorMessage } from '@/services/http/errorMessage';
 import { AuthContext } from './AuthContextValue';
 import type { AuthContextType } from './AuthContextValue';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const stored = authService.getCurrentUser();
-    return apiConfig.isMockMode || stored?.role === 'CUSTOMER' ? stored : null;
-  });
+  const [user, setUser] = useState<User | null>(() => (
+    apiConfig.isMockMode ? authService.getCurrentUser() : null
+  ));
   const [authError, setAuthError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(() => {
-    const stored = authService.getCurrentUser();
-    return !apiConfig.isMockMode && stored?.role !== 'CUSTOMER';
+    return !apiConfig.isMockMode;
   });
 
   useEffect(() => {
     if (apiConfig.isMockMode) return;
-    const stored = authService.getCurrentUser();
-    if (stored?.role === 'CUSTOMER') return;
-    httpManagementAuthService.getCurrentUser()
-      .then(setUser)
-      .catch((error: unknown) => {
-        setUser(null);
-        setAuthError(getServiceErrorMessage(error));
+    let active = true;
+    const restoreSession = async () => {
+      const customer = await httpCustomerAuthService.getSessionUser();
+      return customer ?? httpManagementAuthService.getCurrentUser();
+    };
+    restoreSession()
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
       })
-      .finally(() => setIsLoading(false));
+      .catch((error: unknown) => {
+        if (active) {
+          setUser(null);
+          setAuthError(getServiceErrorMessage(error));
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const authenticate: AuthContextType['authenticate'] = async (
     identifier,
     password,
-    { management, requiredRole } = {},
+    { management, requiredRole, requiredAccountType } = {},
   ) => {
     setAuthError(null);
     const authenticatedUser = management && !apiConfig.isMockMode
@@ -45,6 +56,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await httpManagementAuthService.logout();
       }
       throw new Error(`This login is restricted to ${requiredRole.toLowerCase()} role.`);
+    }
+    if (requiredAccountType && authenticatedUser.accountType !== requiredAccountType) {
+      if (!apiConfig.isMockMode && !management) {
+        await httpCustomerAuthService.logout();
+      }
+      throw new Error(`This login is restricted to ${requiredAccountType.toLowerCase()} customer accounts.`);
     }
     setUser(authenticatedUser);
     setAuthError(null);
@@ -60,14 +77,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfile: AuthContextType['updateProfile'] = async (changes) => {
     const updated = await authService.updateProfile(changes);
     setUser(updated);
+    return updated;
   };
 
   const logout = async () => {
     try {
-      if (!apiConfig.isMockMode && (user?.role === 'ADMIN' || user?.role === 'STAFF')) {
-        await httpManagementAuthService.logout();
+      if (!apiConfig.isMockMode) {
+        if (user?.role === 'CUSTOMER') await httpCustomerAuthService.logout();
+        else await httpManagementAuthService.logout();
       }
-      await authService.logout();
+      if (apiConfig.isMockMode) await authService.logout();
     } finally {
       setUser(null);
       setAuthError(null);

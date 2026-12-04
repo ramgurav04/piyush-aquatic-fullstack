@@ -7,6 +7,8 @@ import { AuthProvider } from './AuthContext';
 
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
+  getCustomerSession: vi.fn(),
+  logoutCustomer: vi.fn(),
   login: vi.fn(),
   logout: vi.fn(),
   localLogout: vi.fn(),
@@ -31,6 +33,14 @@ vi.mock('@/services/http/httpManagementAuthService', () => ({
     getCurrentUser: mocks.getCurrentUser,
     login: mocks.login,
     logout: mocks.logout,
+  },
+}));
+
+vi.mock('@/services/http/httpCustomerAuthService', () => ({
+  httpCustomerAuthService: {
+    getSessionUser: mocks.getCustomerSession,
+    login: vi.fn(),
+    logout: mocks.logoutCustomer,
   },
 }));
 
@@ -76,6 +86,8 @@ const AuthHarness: React.FC = () => {
 
 beforeEach(() => {
   mocks.getCurrentUser.mockResolvedValue(null);
+  mocks.getCustomerSession.mockResolvedValue(null);
+  mocks.logoutCustomer.mockResolvedValue(undefined);
   mocks.login.mockResolvedValue(staff);
   mocks.logout.mockResolvedValue(undefined);
   mocks.localLogout.mockResolvedValue(undefined);

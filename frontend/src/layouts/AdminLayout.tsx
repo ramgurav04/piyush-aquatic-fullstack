@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { BarChart3, Boxes, Fish, Layers, LayoutDashboard, LogOut, ShoppingBag, UserCheck, Users } from 'lucide-react';
 import { apiConfig } from '../services/apiConfig';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -66,7 +67,7 @@ export const AdminLayout: React.FC = () => {
         {/* Top Header */}
         <header className="management-header">
           <div><span className="eyebrow">ADMINISTRATOR WORKSPACE</span><strong>Management operations</strong></div>
-          <div className="management-header-actions"><span className="demo-pill">{apiConfig.isMockMode ? 'DEMO DATA' : 'API MODE'}</span><button className="management-mobile-logout" onClick={handleLogout}><LogOut size={16} /><span>Sign out</span></button></div>
+          <div className="management-header-actions"><span className="demo-pill">{apiConfig.isMockMode ? 'DEMO DATA' : 'API MODE'}</span><ThemeToggle /><button className="management-mobile-logout" onClick={handleLogout}><LogOut size={16} /><span>Sign out</span></button></div>
         </header>
 
         {/* Page Content */}
@@ -74,7 +75,7 @@ export const AdminLayout: React.FC = () => {
           <div className="demo-banner">
             {apiConfig.isMockMode
               ? 'Entries are saved in this browser only. No live farm backend is connected.'
-              : 'Species, breeding, stock, staff accounts, and work assignments use the backend. Customer and other demo modules remain browser-local.'}
+              : 'Species, breeding, stock, staff, customer accounts, and customer enquiries use the backend. Other operational modules remain demo data.'}
           </div>
           <Outlet />
         </main>

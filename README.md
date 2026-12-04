@@ -24,7 +24,7 @@ This project is the Semester 6 implementation of **"IT Support for Self-Help Gro
 - Wholesale customers and orders
 - Reports and analytics
 
-The project uses **Java Spring Boot**, **React**, and SQL persistence (local H2 or TiDB/MySQL-compatible). The API currently persists catalog species, breeding batches, stock records, staff accounts, and work assignments. Admin and staff access uses server sessions, CSRF protection, role-based authorization, and BCrypt password hashes. Customer accounts/orders and other farm workflows are still demo-only; deployment also requires HTTPS, secure cookie settings, recovery, rate limiting, and operational hardening.
+The project uses **Java Spring Boot**, **React**, and SQL persistence (local H2 or TiDB/MySQL-compatible). The API persists catalog species, breeding batches, stock records, staff accounts, work assignments, customer accounts, and customer enquiries. Admin and staff access uses server sessions, CSRF protection, role-based authorization, and BCrypt password hashes. Customer passwords are also BCrypt-hashed and customer credentials are not kept in browser storage. Email verification, password recovery, payment processing, and card collection are not implemented. Deployment requires HTTPS and secure cross-origin cookie settings.
 
 ---
 
@@ -168,6 +168,16 @@ VITE_USE_MOCKS=false
 
 After deployment, set the backend's `FRONTEND_ORIGIN` to the deployed Vercel origin (for example `https://your-project.vercel.app`). Redeploy the frontend after changing its `VITE_*` variables.
 
+### Customer data and TiDB rollout
+
+The H2 and TiDB startup schemas add three additive tables: `customer_accounts`, `customer_orders`, and `customer_order_items`. They do not alter or remove existing deployed tables or rows. For existing TiDB databases, review `backend/src/main/resources/schema-tidb.sql` and execute a DBA-approved, non-destructive rollout of these `CREATE TABLE IF NOT EXISTS` statements before enabling customer API traffic. Existing catalog and fish data remain unchanged; there is no automatic migration or backfill for demo browser accounts or orders.
+
+After the tables exist, redeploy the backend and redeploy Vercel with `VITE_USE_MOCKS=false`. Keep `VITE_USE_MOCKS=true` for demos/tests. Customer signup/login/profile/enquiry endpoints require HTTPS session cookies and the configured CSRF origin/header. Do not copy existing demo accounts or credentials into TiDB automatically.
+
+### Theme behavior
+
+The app uses one persisted theme selection (`piyush-public-theme`) across public, authentication, customer, staff, and admin areas. It uses the system preference on first visit and exposes an accessible theme toggle in each app area.
+
 ### Verification
 
 ```powershell
@@ -179,5 +189,5 @@ npm test
 npm run build
 ```
 
-The backend currently persists catalog species/listings, breeding batches, stock records, staff accounts, and assignments. Customer authentication, customer orders, water readings, and other operational modules remain demo-only and are not persisted by the API yet.
+The backend persists catalog species/listings, breeding batches, stock records, staff accounts, assignments, customer accounts, and customer enquiries. Customer enquiry submission and history are protected by the signed-in CUSTOMER role; administrators can review enquiries and update allowed statuses. Water readings, some operational modules, email verification, password recovery, and payment processing remain unsupported or demo-only.
 

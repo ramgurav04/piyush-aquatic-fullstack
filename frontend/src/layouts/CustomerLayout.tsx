@@ -3,6 +3,8 @@ import { Fish, LayoutDashboard, LogOut, ShoppingBag, ShoppingCart, UserRound } f
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useCommerce } from '../hooks/useCommerce';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { apiConfig } from '../services/apiConfig';
 
 export const CustomerLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
@@ -27,8 +29,8 @@ export const CustomerLayout: React.FC<{ children?: React.ReactNode }> = ({ child
         <div className="portal-sidebar-bottom"><div className="account-summary"><span className="account-avatar">{user?.name.slice(0, 1).toUpperCase()}</span><div><b>{user?.name}</b><small>{isBusiness ? 'Business customer' : 'Individual customer'}</small></div></div><button className="portal-logout" onClick={signOut}><LogOut size={17} />Sign out</button></div>
       </aside>
       <div className="portal-main">
-        <header className="portal-header"><div><span className="eyebrow">CUSTOMER PORTAL</span><strong>Welcome, {user?.name.split(' ')[0]}</strong></div><div className="portal-header-actions"><Link className="cart-link" to="/customer/cart"><ShoppingCart size={19} /><span>Enquiry list</span>{cart.length > 0 && <b>{cart.reduce((sum, item) => sum + item.quantity, 0)}</b>}</Link><button className="portal-mobile-logout" onClick={signOut}><LogOut size={16} /><span>Sign out</span></button></div></header>
-        <main className="portal-content"><div className="demo-banner">Demo environment · Fish availability and orders are illustrative only.</div>{children ?? <Outlet />}</main>
+        <header className="portal-header"><div><span className="eyebrow">CUSTOMER PORTAL</span><strong>Welcome, {user?.name.split(' ')[0]}</strong></div><div className="portal-header-actions"><Link className="cart-link" to="/customer/cart"><ShoppingCart size={19} /><span>Enquiry list</span>{cart.length > 0 && <b>{cart.reduce((sum, item) => sum + item.quantity, 0)}</b>}</Link><ThemeToggle /><button className="portal-mobile-logout" onClick={signOut}><LogOut size={16} /><span>Sign out</span></button></div></header>
+        <main className="portal-content"><div className="demo-banner">{apiConfig.isMockMode ? 'Demo environment · Fish availability and enquiries are illustrative only.' : 'Customer accounts and enquiries are saved securely by the farm API. Pricing is confirmed separately.'}</div>{children ?? <Outlet />}</main>
       </div>
     </div>
   );

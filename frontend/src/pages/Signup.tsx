@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
 import { PublicFooter } from '../components/PublicFooter';
 import { useAuth } from '../hooks/useAuth';
+import { apiConfig } from '../services/apiConfig';
+import { ThemeToggle } from '../components/ThemeToggle';
 import type { CustomerAccountType } from '../types/user';
 
 export const Signup: React.FC = () => {
@@ -58,7 +60,7 @@ export const Signup: React.FC = () => {
       <PublicNavbar />
       <main className="auth-page signup-page">
         <section className="auth-card">
-          <Link className="auth-brand" to="/"><span className="brand-mark"><Fish size={23} /></span><span>Piyush <b>Aquatic</b></span></Link>
+          <div className="auth-card-top"><Link className="auth-brand" to="/"><span className="brand-mark"><Fish size={23} /></span><span>Piyush <b>Aquatic</b></span></Link><ThemeToggle /></div>
           <span className="eyebrow">CUSTOMER REGISTRATION</span>
           <h1>Create your account</h1>
           <p className="auth-subtitle">Public registration is for individual and business customers only.</p>
@@ -84,7 +86,7 @@ export const Signup: React.FC = () => {
             <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create customer account'}</button>
           </form>
           <p className="auth-switch">Already registered? <Link to="/login">Sign in</Link></p>
-          <p className="auth-disclaimer">Demo registration only. The password is stored as a browser-side digest for this mockup. Use a backend with secure password handling and authorization for production.</p>
+          <p className="auth-disclaimer">{apiConfig.isMockMode ? 'Demo registration is stored in this browser only. Do not reuse a sensitive password in demo mode.' : 'Your password is securely hashed by the farm API. Email verification and password recovery are not currently available.'}</p>
         </section>
       </main>
       <PublicFooter />

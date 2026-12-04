@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CatalogProduct } from '@/domain/catalog/product-listing';
 import { Catalog } from './Catalog';
 import { ProductDetails } from './ProductDetails';
+import { ThemeProvider } from '@/context/ThemeProvider';
 
 const mocks = vi.hoisted(() => ({
   getCatalog: vi.fn(),
@@ -52,11 +53,13 @@ const renderWithQuery = (element: React.ReactNode, initialPath = '/') => {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialPath]}>
-        {element}
-      </MemoryRouter>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[initialPath]}>
+          {element}
+        </MemoryRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 };
 

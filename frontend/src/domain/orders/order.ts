@@ -9,6 +9,8 @@ export interface OrderItem {
 export interface CustomerOrder {
   id: string;
   customerId: string;
+  customerName?: string;
+  customerEmail?: string;
   createdAt: string;
   status: OrderStatus;
   items: OrderItem[];
