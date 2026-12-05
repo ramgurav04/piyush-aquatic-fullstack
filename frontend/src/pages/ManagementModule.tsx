@@ -20,8 +20,16 @@ const modules: Record<ModuleId, ModuleConfig> = {
   species: { title: 'Species & breeding', description: 'Demo species register and breeding batch overview.', columns: ['Species', 'Category', 'Breeding batch', 'Status'], rows: [['Discus', 'Cichlid', 'Demo batch D-04', 'Monitoring'], ['Angelfish', 'Cichlid', 'Demo batch A-02', 'Active'], ['Guppy', 'Livebearer', 'Demo batch G-08', 'Active']], action: 'Add demo species' },
   tanks: { title: 'Tank management', description: 'Example tank assignments and water log status. No readings represent real farm conditions.', columns: ['Tank', 'Assignment', 'pH', 'Temperature', 'Status'], rows: [['T-012', 'Discus · demo batch', '6.8', '28°C', 'Demo record'], ['T-045', 'Ram Cichlid · demo pair', '7.0', '27°C', 'Check flagged'], ['T-081', 'Angelfish · demo batch', '6.9', '27°C', 'Demo record']], action: 'Add demo record' },
   inventory: { title: 'Inventory & stock movements', description: 'Illustrative supplies and movement log. Quantities are not live farm stock.', columns: ['Item', 'Type', 'Movement', 'Reference'], rows: [['Pellet feed · demo', 'Feed', 'Demo entry', 'MOV-001'], ['Water conditioner · demo', 'Treatment', 'Demo entry', 'MOV-002'], ['Filter sponge · demo', 'Equipment', 'Demo entry', 'MOV-003']], action: 'Record movement' },
-  customers: { title: 'Customer management', description: 'Customer records from the demo account flow.', columns: ['Customer', 'Type', 'Contact', 'Account'], rows: [['Aarav Patil', 'Individual', 'individual@piyushaquatic.com', 'Demo'], ['Mumbai Marine Aquatics', 'Business', 'business@piyushaquatic.com', 'Demo']] },
-  orders: { title: 'Customer enquiries', description: 'Review customer enquiries and update their allowed statuses.', columns: ['Reference', 'Customer', 'Request', 'Status'], rows: [] },
+  customers: {
+    title: 'Customer management',
+    description: 'Customer records from the demo account flow.',
+    columns: ['Customer', 'Type', 'Contact', 'Phone', 'Account'],
+    rows: [
+      ['Aarav Patil', 'Individual', 'individual@piyushaquatic.com', '+91 98200 11223', 'Demo'],
+      ['Mumbai Marine Aquatics', 'Business', 'business@piyushaquatic.com', '+91 98200 44556', 'Demo'],
+    ],
+  },
+  orders: { title: 'Customer enquiries', description: 'Review customer enquiries and update their allowed statuses.', columns: ['Reference', 'Customer', 'Phone', 'Request', 'Status'], rows: [] },
   staff: { title: 'Staff management', description: 'Internal access is separate from public customer registration.', columns: ['Team member', 'Role', 'Access', 'Status'], rows: [['Farm Supervisor', 'STAFF', 'Farm tasks & records', 'Demo account'], ['Ram Prakash Gurav', 'ADMIN', 'All management modules', 'Demo account']] },
   reports: { title: 'Reports & analytics', description: 'Sample indicators only; no live sales, stock, breeding, or water records are connected.', columns: ['Report', 'Period', 'Indicator', 'Data source'], rows: [['Enquiry activity', 'Demo month', 'Illustrative', 'Browser mock data'], ['Water record trends', 'Demo week', 'Illustrative', 'Browser mock data'], ['Inventory movement', 'Demo month', 'Illustrative', 'Browser mock data']] },
   tasks: { title: 'Assigned tasks', description: 'Mark a task complete to demonstrate the staff workflow.', columns: ['Task', 'Area', 'Due', 'Status'], rows: [['Review demo tank T-012 log', 'Water quality', 'Today', 'Open'], ['Record demo feeding round', 'Feeding', 'Today', 'Open'], ['Check demo equipment log', 'Inventory', 'Tomorrow', 'Open']], action: 'Mark task complete' },
@@ -43,7 +51,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
   const customerQuery = useQuery({
     queryKey: ['admin-customers'],
     queryFn: () => customerService.getCustomers(),
-    enabled: module === 'customers',
+    enabled: module === 'customers' || module === 'orders',
   });
   const [rows, setRows] = useState(config.rows);
   const [completed, setCompleted] = useState<string[]>([]);
@@ -53,8 +61,10 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
     customer.name,
     customer.accountType === 'BUSINESS' ? 'Business' : 'Individual',
     customer.email,
+    customer.phone ?? '—',
     customer.active === false ? 'Inactive' : 'Active',
   ]);
+  const customersById = new Map((customerQuery.data ?? []).map((customer) => [customer.id, customer]));
   const changeOrderStatus = async (orderId: string, status: OrderStatus) => {
     setRequestError('');
     setMessage('');
@@ -121,6 +131,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
                     <tr key={order.id}>
                       <td className="table-code">{order.id}</td>
                       <td>{order.customerName ?? order.customerEmail ?? order.customerId}</td>
+                      <td>{customersById.get(order.customerId)?.phone?.trim() || '—'}</td>
                       <td>{order.items.map((item) => `${item.fishName} × ${item.quantity}`).join(', ')}</td>
                       <td>
                         <div className="order-status-control">
