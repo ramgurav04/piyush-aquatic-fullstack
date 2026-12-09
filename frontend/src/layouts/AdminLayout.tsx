@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { BarChart3, Boxes, Fish, Layers, LayoutDashboard, LogOut, ShoppingBag, UserCheck, Users } from 'lucide-react';
 import { apiConfig } from '../services/apiConfig';
@@ -8,7 +8,6 @@ import { ThemeToggle } from '../components/ThemeToggle';
 export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const handleLogout = async () => {
     await logout();
@@ -39,16 +38,16 @@ export const AdminLayout: React.FC = () => {
           <nav className="management-nav" aria-label="Administrator navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = item.path === '/admin' ? location.pathname === item.path : location.pathname.startsWith(item.path);
               return (
-                <Link
+                <NavLink
                   key={item.path}
                   to={item.path}
-                  className={`management-nav-link${isActive ? ' active' : ''}`}
+                  end={item.path === '/admin'}
+                  className={({ isActive }) => `management-nav-link${isActive ? ' active' : ''}`}
                 >
                   <Icon size={18} />
                   {item.label}
-                </Link>
+                </NavLink>
               );
             })}
           </nav>
@@ -58,7 +57,7 @@ export const AdminLayout: React.FC = () => {
         <div className="management-user">
           <span className="management-user-icon"><UserCheck size={18} /></span>
           <span className="management-user-details"><b>{user?.name}</b><small>ADMIN · Full access</small></span>
-          <button aria-label="Sign out" onClick={handleLogout}><LogOut size={17} /></button>
+          <button type="button" aria-label="Sign out" onClick={handleLogout}><LogOut size={17} /></button>
         </div>
       </aside>
 
@@ -67,7 +66,7 @@ export const AdminLayout: React.FC = () => {
         {/* Top Header */}
         <header className="management-header">
           <div><span className="eyebrow">ADMINISTRATOR WORKSPACE</span><strong>Management operations</strong></div>
-          <div className="management-header-actions"><span className="demo-pill">{apiConfig.isMockMode ? 'DEMO DATA' : 'API MODE'}</span><ThemeToggle /><button className="management-mobile-logout" onClick={handleLogout}><LogOut size={16} /><span>Sign out</span></button></div>
+          <div className="management-header-actions"><span className="demo-pill">{apiConfig.isMockMode ? 'DEMO DATA' : 'API MODE'}</span><ThemeToggle /><button type="button" className="management-mobile-logout" onClick={handleLogout}><LogOut size={16} /><span>Sign out</span></button></div>
         </header>
 
         {/* Page Content */}
