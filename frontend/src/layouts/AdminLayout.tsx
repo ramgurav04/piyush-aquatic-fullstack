@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { BarChart3, Boxes, Fish, Layers, LayoutDashboard, LogOut, ShoppingBag, UserCheck, Users } from 'lucide-react';
 import { apiConfig } from '../services/apiConfig';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { SkipLink } from '../components/SkipLink';
 
 export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -27,6 +28,7 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="management-shell">
+      <SkipLink targetId="workspace-main" />
       {/* Sidebar */}
       <aside className="management-sidebar">
         <div>
@@ -70,7 +72,7 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Page Content */}
-        <main className="management-content">
+        <main id="workspace-main" className="management-content" tabIndex={-1}>
           <div className="demo-banner">
             {apiConfig.isMockMode
               ? 'Entries are saved in this browser only. No live farm backend is connected.'

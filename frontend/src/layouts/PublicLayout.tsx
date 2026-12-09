@@ -1,6 +1,7 @@
 import React from 'react';
 import { PublicFooter } from '@/components/PublicFooter';
 import { PublicNavbar } from '@/components/PublicNavbar';
+import { SkipLink } from '@/components/SkipLink';
 
 interface PublicLayoutProps {
   children: React.ReactNode;
@@ -9,9 +10,9 @@ interface PublicLayoutProps {
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children, mainClassName }) => (
   <div className="site-shell">
-    <a className="skip-link" href="#main-content">Skip to main content</a>
+    <SkipLink targetId="main-content" />
     <PublicNavbar />
-    <main id="main-content" className={mainClassName}>{children}</main>
+    <main id="main-content" className={mainClassName} tabIndex={-1}>{children}</main>
     <PublicFooter />
   </div>
 );

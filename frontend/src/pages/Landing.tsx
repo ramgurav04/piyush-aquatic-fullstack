@@ -18,7 +18,7 @@ export const Landing: React.FC = () => {
           <div className="eyebrow hero-eyebrow"><span /> ORNAMENTAL FISH FARM · DABHIL, MAHARASHTRA</div>
           <h1 id="hero-heading">Bring the beauty<br />of the <em>aquatic world</em><br />closer to home.</h1>
           <p>Discover thoughtfully raised ornamental fish from our farm in Ratnagiri. Browse our collection and get in touch for individual or wholesale enquiries.</p>
-          <div className="hero-actions"><Link className="button button-primary" to="/catalog">Explore fish collection <ArrowRight size={17} /></Link><a className="button button-glass" href="#about">Discover our farm <ArrowDown size={16} /></a></div>
+          <div className="hero-actions"><Link className="button button-primary" to="/catalog">Explore fish collection <ArrowRight size={17} /></Link><a className="button button-hero-secondary" href="#about">Discover our farm <ArrowDown size={16} /></a></div>
           <div className="hero-caption"><MapPin size={15} /> Dabhil, Taluka Khed, Ratnagiri</div>
         </div>
         <div className="hero-stamp"><Waves size={21} /><span>Ornamental fish<br /><small>Western Maharashtra</small></span></div>
