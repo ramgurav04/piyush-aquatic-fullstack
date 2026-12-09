@@ -2,9 +2,8 @@ import React from 'react';
 import { ArrowDown, ArrowRight, BadgeCheck, Droplets, Leaf, MapPin, Waves } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { PublicNavbar } from '../components/PublicNavbar';
-import { PublicFooter } from '../components/PublicFooter';
 import { FishCard } from '../components/FishCard';
+import { PublicLayout } from '@/layouts/PublicLayout';
 import { fishService } from '@/services';
 import { getServiceErrorMessage } from '@/services/http/errorMessage';
 
@@ -12,9 +11,7 @@ export const Landing: React.FC = () => {
   const catalogQuery = useQuery({ queryKey: ['catalog'], queryFn: () => fishService.getCatalog() });
   const featuredFish = (catalogQuery.data ?? []).filter((fish) => fish.featured);
   const errorMessage = catalogQuery.error ? getServiceErrorMessage(catalogQuery.error) : '';
-  return <div className="site-shell">
-    <PublicNavbar />
-    <main>
+  return <PublicLayout>
       <section className="hero" id="home">
         <div className="hero-shade" />
         <div className="hero-content">
@@ -67,7 +64,5 @@ export const Landing: React.FC = () => {
       </section>
 
       <section className="contact-banner"><div><span className="eyebrow">LET'S TALK FISH</span><h2>Have a question about our collection?</h2><p>Send an enquiry to start a conversation with Piyush Aquatic.</p></div><Link to="/catalog" className="button button-primary">Send an enquiry <ArrowRight size={17} /></Link></section>
-    </main>
-    <PublicFooter />
-  </div>;
+  </PublicLayout>;
 };

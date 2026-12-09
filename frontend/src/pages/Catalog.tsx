@@ -5,9 +5,8 @@ import { useSearchParams } from 'react-router-dom';
 import { FishCard } from '../components/FishCard';
 import { useCommerce } from '../hooks/useCommerce';
 import { useAuth } from '../hooks/useAuth';
-import { PublicNavbar } from '../components/PublicNavbar';
-import { PublicFooter } from '../components/PublicFooter';
 import { CustomerLayout } from '../layouts/CustomerLayout';
+import { PublicLayout } from '../layouts/PublicLayout';
 import { fishService } from '@/services';
 import { getServiceErrorMessage } from '@/services/http/errorMessage';
 import type { CatalogProduct } from '@/domain/catalog/product-listing';
@@ -63,5 +62,7 @@ export const Catalog: React.FC = () => {
           : filteredFish.length ? <div className="fish-grid catalog-grid">{filteredFish.map((fish) => <FishCard key={fish.id} fish={fish} {...(isCustomer ? { onEnquire: (selected: typeof fish) => addToCart(selected.id) } : {})} />)}</div>
             : <div className="empty-panel"><Search size={25} /><b>No fish match those filters</b><span>Try another search or clear a filter.</span></div>}
     </div>;
-  return isCustomer ? <CustomerLayout>{catalogPage}</CustomerLayout> : <div className="site-shell"><PublicNavbar /><main className="public-catalog-container">{catalogPage}</main><PublicFooter /></div>;
+  return isCustomer
+    ? <CustomerLayout>{catalogPage}</CustomerLayout>
+    : <PublicLayout mainClassName="public-catalog-container">{catalogPage}</PublicLayout>;
 };

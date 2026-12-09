@@ -3,8 +3,7 @@ import { ArrowLeft, Fish } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { CustomerLayout } from '@/layouts/CustomerLayout';
-import { PublicFooter } from '@/components/PublicFooter';
-import { PublicNavbar } from '@/components/PublicNavbar';
+import { PublicLayout } from '@/layouts/PublicLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommerce } from '@/hooks/useCommerce';
 import { fishService } from '@/services';
@@ -64,5 +63,5 @@ export const ProductDetails: React.FC = () => {
 
   return user?.role === 'CUSTOMER'
     ? <CustomerLayout>{content}</CustomerLayout>
-    : <div className="site-shell"><PublicNavbar /><main className="public-catalog-container">{content}</main><PublicFooter /></div>;
+    : <PublicLayout mainClassName="public-catalog-container">{content}</PublicLayout>;
 };
