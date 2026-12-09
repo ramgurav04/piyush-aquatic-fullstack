@@ -35,10 +35,10 @@ export const PublicNavbar: React.FC = () => {
         {menuOpen ? <X size={21} /> : <Menu size={21} />}
       </button>
       <nav id="public-navigation" className={menuOpen ? 'public-links open' : 'public-links'} aria-label="Main navigation">
-        <Link to="/#home" onClick={() => setMenuOpen(false)}>Home</Link>
-        <Link to="/#collection" onClick={() => setMenuOpen(false)}>Fish Collection</Link>
-        <Link to="/#about" onClick={() => setMenuOpen(false)}>About</Link>
-        <Link to="/#contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+        <Link to="/#collection" onClick={() => setMenuOpen(false)}>Collection</Link>
+        <Link to="/#process" onClick={() => setMenuOpen(false)}>How it works</Link>
+        <Link to="/#about" onClick={() => setMenuOpen(false)}>Our farm</Link>
+        <Link to="/#enquiry" onClick={() => setMenuOpen(false)}>Enquire</Link>
         <ThemeToggle showLabel />
         <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
         <Link to="/signup" className="nav-cta" onClick={() => setMenuOpen(false)}>Create account</Link>

@@ -4,7 +4,6 @@ import { Activity, ClipboardList, Plus, Save } from 'lucide-react';
 import { useCommerce } from '../hooks/useCommerce';
 import { customerService } from '../services';
 import { getServiceErrorMessage } from '../services/http/errorMessage';
-import type { OrderStatus } from '@/domain/orders/order';
 
 type ModuleId = 'inventory' | 'customers' | 'orders' | 'reports' | 'water' | 'feeding' | 'mortality';
 
@@ -27,15 +26,12 @@ const modules: Record<ModuleId, ModuleConfig> = {
       ['Mumbai Marine Aquatics', 'Business', 'business@piyushaquatic.com', '+91 98200 44556', 'Demo'],
     ],
   },
-  orders: { title: 'Customer enquiries', description: 'Review customer enquiries and update their allowed statuses.', columns: ['Reference', 'Customer', 'Phone', 'Request', 'Status'], rows: [] },
+  orders: { title: 'Customer enquiries', description: 'Review customer enquiries and their current status.', columns: ['Reference', 'Customer', 'Phone', 'Request', 'Status'], rows: [] },
   reports: { title: 'Reports & analytics', description: 'Sample indicators only; no live sales, stock, breeding, or water records are connected.', columns: ['Report', 'Period', 'Indicator', 'Data source'], rows: [['Enquiry activity', 'Demo month', 'Illustrative', 'Browser mock data'], ['Water record trends', 'Demo week', 'Illustrative', 'Browser mock data'], ['Inventory movement', 'Demo month', 'Illustrative', 'Browser mock data']] },
   water: { title: 'Water quality records', description: 'Sample readings are illustrative only and must not be used as real farm conditions.', columns: ['Tank', 'pH', 'Dissolved oxygen', 'Temperature', 'Ammonia'], rows: [['T-012 · demo', '6.8', '7.1 mg/L', '28°C', '0.02 mg/L'], ['T-045 · demo', '7.0', '6.8 mg/L', '27°C', '0.03 mg/L']], action: 'Add demo reading' },
   feeding: { title: 'Feeding records', description: 'Add a local demo record to illustrate the workflow.', columns: ['Tank / batch', 'Feed type', 'Recorded', 'Note'], rows: [['T-012 · demo', 'Pellet · demo', 'Today · demo', 'Routine sample'], ['T-045 · demo', 'Live feed · demo', 'Yesterday · demo', 'Illustrative only']], action: 'Record feeding' },
   mortality: { title: 'Fish mortality records', description: 'Use only actual verified farm observations in a production system.', columns: ['Tank / batch', 'Species', 'Count', 'Recorded'], rows: [['T-012 · demo', 'Discus', '0 · sample', 'Today · demo'], ['T-045 · demo', 'Ram Cichlid', '1 · sample', 'Yesterday · demo']], action: 'Record observation' },
 };
-
-const isOrderStatus = (value: string): value is OrderStatus =>
-  value === 'PENDING' || value === 'CONFIRMED' || value === 'COMPLETED' || value === 'CANCELLED';
 
 interface ManagementModuleProps {
   module: ModuleId;
@@ -43,7 +39,7 @@ interface ManagementModuleProps {
 
 export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) => {
   const config = modules[module];
-  const { orders, updateOrderStatus, isLoadingOrders, ordersError } = useCommerce();
+  const { orders, isLoadingOrders, ordersError } = useCommerce();
   const customerQuery = useQuery({
     queryKey: ['admin-customers'],
     queryFn: () => customerService.getCustomers(),
@@ -51,7 +47,6 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
   });
   const [rows, setRows] = useState(config.rows);
   const [message, setMessage] = useState('');
-  const [requestError, setRequestError] = useState('');
   const customerRows = (customerQuery.data ?? []).map((customer) => [
     customer.name,
     customer.accountType === 'BUSINESS' ? 'Business' : 'Individual',
@@ -60,25 +55,10 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
     customer.active === false ? 'Inactive' : 'Active',
   ]);
   const customersById = new Map((customerQuery.data ?? []).map((customer) => [customer.id, customer]));
-  const changeOrderStatus = async (orderId: string, status: OrderStatus) => {
-    setRequestError('');
-    setMessage('');
-    try {
-      await updateOrderStatus(orderId, status);
-      setMessage(`Updated ${orderId} to ${status}.`);
-    } catch (error) {
-      setRequestError(getServiceErrorMessage(error));
-    }
-  };
   const addRecord = () => {
     const newRow = config.columns.map((_, index) => index === 0 ? `New ${module} demo entry` : 'Demo entry');
     setRows((current) => [...current, newRow]);
     setMessage('A local demo row was added. No data was sent to a server.');
-  };
-  const orderActions = (status: OrderStatus): OrderStatus[] => {
-    if (status === 'PENDING') return ['CONFIRMED', 'CANCELLED'];
-    if (status === 'CONFIRMED') return ['COMPLETED', 'CANCELLED'];
-    return [];
   };
   const showLoading = module === 'orders'
     ? isLoadingOrders
@@ -123,24 +103,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
                       <td>{customersById.get(order.customerId)?.phone?.trim() || '—'}</td>
                       <td>{order.items.map((item) => `${item.fishName} × ${item.quantity}`).join(', ')}</td>
                       <td>
-                        <div className="order-status-control">
-                          <span className={`status-pill status-${order.status.toLowerCase()}`}>{order.status}</span>
-                          {orderActions(order.status).length > 0 && (
-                            <select
-                              className="task-status-select"
-                              aria-label={`Update ${order.id} status`}
-                              value=""
-                              onChange={(event) => {
-                                if (isOrderStatus(event.target.value)) {
-                                  void changeOrderStatus(order.id, event.target.value);
-                                }
-                              }}
-                            >
-                              <option value="" disabled>Update status</option>
-                              {orderActions(order.status).map((status) => <option key={status} value={status}>{status}</option>)}
-                            </select>
-                          )}
-                        </div>
+                        <span className={`status-pill status-${order.status.toLowerCase()}`}>{order.status}</span>
                       </td>
                     </tr>
                   ))
@@ -155,7 +118,6 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
             {module === 'customers' && !customerRows.length && <p className="admin-table-message">No customer accounts have registered yet.</p>}
           </div>
         )}
-        {requestError && <p className="form-error management-message" role="alert">{requestError}</p>}
         {message && <p className="inline-feedback" role="status"><Save size={15} />{message}</p>}
         {!isLiveModule && <p className="demo-note">All entries on this screen are mock data for frontend demonstration.</p>}
       </section>

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CatalogProduct } from '@/domain/catalog/product-listing';
 import { Catalog } from './Catalog';
+import { Landing } from './Landing';
 import { ProductDetails } from './ProductDetails';
 import { ThemeProvider } from '@/context/ThemeProvider';
 
@@ -69,6 +70,28 @@ afterEach(() => {
 });
 
 describe('live catalog pages', () => {
+  it('shows landing sections and at most four featured products from the catalog service', async () => {
+    mocks.getCatalog.mockResolvedValue([
+      ...['Discus', 'Arowana', 'Angelfish', 'Guppy', 'Tetra'].map((name) => ({
+        ...pearlGourami,
+        id: name.toLowerCase(),
+        speciesId: name.toLowerCase(),
+        name,
+        scientificName: `${name} species`,
+      })),
+    ]);
+    renderWithQuery(<Landing />);
+
+    expect(await screen.findByText('Discus')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'From browsing to availability.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'An enquiry, with no guesswork.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'A local farm, close to the aquatic world.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tell us what you are looking for.' })).toBeTruthy();
+    expect(screen.getByText('Guppy')).toBeTruthy();
+    expect(screen.queryByText('Tetra')).toBeNull();
+    expect(screen.getAllByRole('article').filter((element) => element.classList.contains('fish-card'))).toHaveLength(4);
+  });
+
   it('renders catalog products returned by the selected fish service', async () => {
     mocks.getCatalog.mockResolvedValue([pearlGourami]);
     renderWithQuery(<Catalog />);
