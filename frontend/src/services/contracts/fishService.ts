@@ -7,4 +7,6 @@ export interface IFishService {
   getProductById(id: string): Promise<CatalogProduct | null>;
   getAllSpecies(): Promise<Species[]>;
   createSpecies(species: Species, listing: ProductListing): Promise<Species>;
+  updateSpecies(id: string, species: Species): Promise<Species>;
+  deleteSpecies(id: string): Promise<void>;
 }

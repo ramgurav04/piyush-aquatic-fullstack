@@ -2,6 +2,7 @@ package com.piyushaquatic.farmapi.api;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -196,6 +197,116 @@ class AdminControllerIntegrationTest {
   }
 
   @Test
+  void updatesAndDeletesStockRecordOnlyAfterAnExplicitAdminRequest() throws Exception {
+    createPearlGourami();
+    createStock("T-09", 12, 2, 1, "Good");
+    String stockId = jdbc.queryForObject(
+        "SELECT id FROM stock_records WHERE tank_id = 'T-09'", String.class);
+
+    mockMvc.perform(patch("/api/v1/admin/stock-records/" + stockId).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"tankId":"T-10","onHand":14,"reserved":2,"unsellable":1,"condition":"Excellent"}
+                """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.tankId").value("T-10"))
+        .andExpect(jsonPath("$.onHand").value(14));
+
+    mockMvc.perform(get("/api/v1/admin/stock-records"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(1)));
+
+    mockMvc.perform(delete("/api/v1/admin/stock-records/" + stockId).with(csrf()))
+        .andExpect(status().isNoContent());
+    mockMvc.perform(get("/api/v1/admin/stock-records"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
+    mockMvc.perform(delete("/api/v1/admin/stock-records/" + stockId).with(csrf()))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void updatesSpeciesAndBlocksDeletionWhileRelatedRecordsExist() throws Exception {
+    createPearlGourami();
+
+    mockMvc.perform(patch("/api/v1/admin/species/pearl-gourami").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "id": "pearl-gourami",
+                  "name": "Pearl Gourami Updated",
+                  "scientificName": "Trichopodus leerii",
+                  "category": "Cichlid",
+                  "tempRangeCelsius": "24°C - 28°C",
+                  "phRange": "6.0 - 8.0",
+                  "careLevel": "Moderate"
+                }
+                """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Pearl Gourami Updated"));
+
+    mockMvc.perform(delete("/api/v1/admin/species/pearl-gourami").with(csrf()))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.message").value(
+            org.hamcrest.Matchers.containsString("catalog listing")));
+
+    mockMvc.perform(get("/api/v1/admin/species"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(1)))
+        .andExpect(jsonPath("$[0].name").value("Pearl Gourami Updated"));
+  }
+
+  @Test
+  void updatesAndDeletesBreedingBatchWithoutChangingItsIdentifier() throws Exception {
+    createPearlGourami();
+    mockMvc.perform(post("/api/v1/admin/breeding-batches").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "speciesId": "pearl-gourami",
+                  "tankId": "T-07",
+                  "startDate": "2026-11-30",
+                  "fryCount": 18,
+                  "status": "Fry",
+                  "notes": "First batch"
+                }
+                """))
+        .andExpect(status().isCreated());
+    String batchId = jdbc.queryForObject("SELECT id FROM breeding_batches", String.class);
+
+    mockMvc.perform(patch("/api/v1/admin/breeding-batches/" + batchId).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "id": "%s",
+                  "speciesId": "pearl-gourami",
+                  "tankId": "T-08",
+                  "startDate": "2026-12-01",
+                  "fryCount": 22,
+                  "status": "Juvenile",
+                  "notes": "Updated batch"
+                }
+                """.formatted(batchId)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(batchId))
+        .andExpect(jsonPath("$.tankId").value("T-08"))
+        .andExpect(jsonPath("$.fryCount").value(22));
+
+    mockMvc.perform(delete("/api/v1/admin/breeding-batches/" + batchId).with(csrf()))
+        .andExpect(status().isNoContent());
+    mockMvc.perform(get("/api/v1/admin/breeding-batches"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
+  }
+
+  @Test
+  @WithMockUser(roles = "STAFF")
+  void deniesStaffAccessToStockDeletion() throws Exception {
+    mockMvc.perform(delete("/api/v1/admin/stock-records/STK-EXAMPLE").with(csrf()))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   void corsAllowsPutAndConfiguredMultipleOriginsAndHealthIsPublic() throws Exception {
     mockMvc.perform(options("/api/v1/admin/stock-records/example")
             .header("Origin", "https://farm.example")
@@ -205,6 +316,14 @@ class AdminControllerIntegrationTest {
         .andExpect(header().string(
             "Access-Control-Allow-Methods",
             org.hamcrest.Matchers.containsString("PUT")));
+
+    mockMvc.perform(options("/api/v1/admin/stock-records/example")
+            .header("Origin", "https://farm.example")
+            .header("Access-Control-Request-Method", "DELETE"))
+        .andExpect(status().isOk())
+        .andExpect(header().string(
+            "Access-Control-Allow-Methods",
+            org.hamcrest.Matchers.containsString("DELETE")));
 
     mockMvc.perform(options("/api/v1/admin/stock-records/example")
             .header("Origin", "http://localhost:5173")

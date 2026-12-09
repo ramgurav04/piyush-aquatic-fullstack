@@ -1,6 +1,7 @@
 package com.piyushaquatic.farmapi.api;
 
 import com.piyushaquatic.farmapi.service.NotFoundException;
+import com.piyushaquatic.farmapi.service.ConflictException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -56,6 +57,12 @@ public class ApiExceptionHandler {
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<AdminDtos.ApiError> handleNotFound(NotFoundException exception) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body(new AdminDtos.ApiError(exception.getMessage(), null));
+  }
+
+  @ExceptionHandler(ConflictException.class)
+  public ResponseEntity<AdminDtos.ApiError> handleExplicitConflict(ConflictException exception) {
+    return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(new AdminDtos.ApiError(exception.getMessage(), null));
   }
 

@@ -63,6 +63,36 @@ public class AdminRecordRepository {
         .stream().findFirst();
   }
 
+  public void updateSpecies(SpeciesDto species) {
+    jdbc.update(
+        """
+        UPDATE fish_species
+        SET name = ?, scientific_name = ?, category = ?, temp_range_celsius = ?, ph_range = ?, care_level = ?
+        WHERE id = ?
+        """,
+        species.name(), species.scientificName(), species.category(), species.tempRangeCelsius(),
+        species.phRange(), species.careLevel(), species.id()
+    );
+  }
+
+  public boolean deleteSpecies(String id) {
+    return jdbc.update("DELETE FROM fish_species WHERE id = ?", id) > 0;
+  }
+
+  public boolean speciesHasReferences(String id) {
+    Integer references = jdbc.queryForObject(
+        """
+        SELECT
+          (SELECT COUNT(*) FROM product_listings WHERE species_id = ?) +
+          (SELECT COUNT(*) FROM stock_records WHERE species_id = ?) +
+          (SELECT COUNT(*) FROM breeding_batches WHERE species_id = ?)
+        """,
+        Integer.class,
+        id, id, id
+    );
+    return references != null && references > 0;
+  }
+
   public boolean speciesExists(String id) {
     return Boolean.TRUE.equals(jdbc.queryForObject(
         "SELECT EXISTS(SELECT 1 FROM fish_species WHERE id = ?)", Boolean.class, id));
@@ -94,6 +124,11 @@ public class AdminRecordRepository {
     return jdbc.query("SELECT * FROM breeding_batches ORDER BY created_at DESC", BATCH_MAPPER);
   }
 
+  public Optional<BreedingBatchDto> findBatch(String id) {
+    return jdbc.query("SELECT * FROM breeding_batches WHERE id = ?", BATCH_MAPPER, id)
+        .stream().findFirst();
+  }
+
   public void insertBatch(BreedingBatchDto batch) {
     jdbc.update(
         """
@@ -103,6 +138,22 @@ public class AdminRecordRepository {
         batch.id(), batch.speciesId(), batch.tankId(), batch.startDate(),
         batch.fryCount(), batch.status(), batch.notes()
     );
+  }
+
+  public void updateBatch(BreedingBatchDto batch) {
+    jdbc.update(
+        """
+        UPDATE breeding_batches
+        SET species_id = ?, tank_id = ?, start_date = ?, fry_count = ?, status = ?, notes = ?
+        WHERE id = ?
+        """,
+        batch.speciesId(), batch.tankId(), batch.startDate(), batch.fryCount(),
+        batch.status(), batch.notes(), batch.id()
+    );
+  }
+
+  public boolean deleteBatch(String id) {
+    return jdbc.update("DELETE FROM breeding_batches WHERE id = ?", id) > 0;
   }
 
   public List<StockRecordDto> findAllStockRecords() {
@@ -139,6 +190,10 @@ public class AdminRecordRepository {
         record.speciesId(), record.tankId(), record.onHand(), record.reserved(),
         record.unsellable(), record.condition(), Timestamp.from(record.lastUpdated()), record.id()
     );
+  }
+
+  public boolean deleteStockRecord(String id) {
+    return jdbc.update("DELETE FROM stock_records WHERE id = ?", id) > 0;
   }
 
   public List<CatalogProductDto> findCatalogProducts() {

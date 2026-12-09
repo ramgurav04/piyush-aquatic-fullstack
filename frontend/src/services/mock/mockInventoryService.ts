@@ -53,6 +53,13 @@ export class MockInventoryService implements IInventoryService {
     return records[idx];
   }
 
+  public async deleteStockRecord(id: string): Promise<void> {
+    const records = this.getRecords();
+    const remaining = records.filter((record) => record.id !== id);
+    if (remaining.length === records.length) throw new Error(`Stock record ${id} not found.`);
+    this.saveRecords(remaining);
+  }
+
   public async reserveStock(speciesId: string, quantity: number): Promise<boolean> {
     const records = this.getRecords();
     const speciesRecords = records.filter((r) => r.speciesId === speciesId);

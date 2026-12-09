@@ -93,6 +93,12 @@ img { display: block; max-width: 100%; }
 .button-dark:hover { background: #264d37; }
 .button-outline { color: var(--teal); background: var(--color-surface); border-color: #bfd0bd; }
 .button-outline:hover { background: #eef3e9; }
+.stock-record-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.stock-record-actions > span { color: var(--color-danger); font-size: 10px; }
+.stock-record-edit-row > td { padding: 0; white-space: normal; }
+.stock-record-edit-form { border-top: 1px solid var(--color-border); background: var(--color-soft-green); }
+.admin-delete-button { color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 55%, var(--color-border)); }
+.admin-delete-button:hover { background: var(--color-danger-soft); }
 .landing-section { width: min(1200px, 100%); margin: 0 auto; padding: 76px 28px; }
 .landing-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 20px; }
 .landing-section-heading h2, .landing-about-content h2, .landing-enquiry h2 { margin: 8px 0; color: var(--navy); font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(32px, 4vw, 48px); letter-spacing: -.04em; }
@@ -545,7 +551,7 @@ html[data-public-theme='dark'] .mobile-menu { color: var(--color-text); }
 html[data-public-theme='dark'] .brand small { color: var(--color-muted); }
 html[data-public-theme='dark'] .brand-mark { background: var(--color-soft-green); color: var(--color-primary); }
 html[data-public-theme='dark'] .public-links a:hover { color: var(--color-secondary); }
-html[data-public-theme='dark'] .public-footer { background: var(--color-sidebar); }
+html[data-public-theme='dark'] .public-footer { color: var(--color-text); background: var(--color-sidebar); }
 html[data-public-theme='dark'] .footer-main p,
 html[data-public-theme='dark'] .footer-main a,
 html[data-public-theme='dark'] .demo-note,
@@ -564,10 +570,11 @@ html[data-public-theme='dark'] .public-links .nav-cta:hover,
 html[data-public-theme='dark'] .admin-submit:hover:not(:disabled) { background: var(--color-primary-action-hover); }
 html[data-public-theme='dark'] .theme-toggle { color: var(--color-text); border-color: var(--color-border); }
 html[data-public-theme='dark'] .theme-toggle:hover { color: var(--color-primary); border-color: var(--color-secondary); }
-html[data-public-theme='dark'] .landing-hero { background-color: #0d2115; }
-html[data-public-theme='dark'] .landing-hero-shade { background: linear-gradient(90deg, rgba(4, 17, 8, .96) 0%, rgba(7, 27, 12, .84) 48%, rgba(7, 27, 12, .2) 100%), linear-gradient(0deg, rgba(4, 17, 8, .5), transparent 55%); }
+html[data-public-theme='dark'] .landing-hero { background-color: #000; }
+html[data-public-theme='dark'] .landing-hero-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .84) 48%, rgba(0, 0, 0, .2) 100%), linear-gradient(0deg, rgba(0, 0, 0, .5), transparent 55%); }
 html[data-public-theme='dark'] .landing-hero h1 em { color: var(--color-primary); }
-html[data-public-theme='dark'] .landing-enquiry { background: var(--color-soft-green); }
+html[data-public-theme='dark'] .landing-enquiry,
+html[data-public-theme='dark'] .landing-process { background: var(--color-soft-green); }
 html[data-public-theme='dark'] .fish-card,
 html[data-public-theme='dark'] .auth-card { color: var(--color-text); background: var(--color-surface); border-color: var(--color-border); }
 html[data-public-theme='dark'] .fish-card-title h3,
@@ -605,7 +612,7 @@ html[data-public-theme='dark'] .demo-credentials { color: var(--color-muted); ba
 html[data-public-theme='dark'] .demo-credentials b { color: var(--color-text); }
 html[data-public-theme='dark'] .management-login-option:hover { background: var(--color-soft-green); }
 html[data-public-theme='dark'] .management-login-icon.admin { background: var(--color-soft-green); }
-html[data-public-theme='dark'] .management-login-icon.staff { background: #302e49; }
+html[data-public-theme='dark'] .management-login-icon.staff { background: var(--color-soft-green); }
 html[data-public-theme='dark'] .form-error { color: var(--color-danger); background: var(--color-soft-green); border-color: var(--color-border); }
 html[data-public-theme='dark'] .form-success { color: var(--color-success); background: var(--color-soft-green); border-color: var(--color-border); }
 html[data-public-theme='dark'] .fish-category { color: var(--color-text); background: var(--color-surface); border-color: var(--color-border); }
@@ -617,20 +624,20 @@ html[data-public-theme='dark'] {
   --color-primary-action: #8dbb94;
   --color-primary-action-hover: #a4cba9;
   --color-secondary: #8dbb94;
-  --color-soft-green: #14271a;
-  --color-background: #0b170e;
-  --color-surface: #0e1b12;
-  --color-text: #e8f0e9;
-  --color-muted: #aebdaf;
-  --color-border: #2a4030;
+  --color-soft-green: #1a1a1a;
+  --color-background: #000000;
+  --color-surface: #0d0d0d;
+  --color-text: #f2f2f2;
+  --color-muted: #a3a3a3;
+  --color-border: #2a2a2a;
   --color-success: #a4cba9;
-  --color-success-soft: #172e1d;
+  --color-success-soft: #1a1a1a;
   --color-warning: #E5C47B;
-  --color-warning-soft: #2f2818;
+  --color-warning-soft: #1a1a1a;
   --color-danger: #E58B8B;
-  --color-danger-soft: #311b1b;
+  --color-danger-soft: #1a1a1a;
   --color-focus: #a4cba9;
-  --color-sidebar: #09140c;
+  --color-sidebar: #0d0d0d;
   --app-bg: var(--color-background);
   --app-text: var(--color-text);
   background: var(--app-bg);
@@ -677,7 +684,7 @@ html[data-public-theme='dark'] .management-login-option {
 }
 
 html[data-public-theme='dark'] .portal-welcome {
-  background: var(--color-soft-green);
+  background: var(--color-surface);
 }
 
 html[data-public-theme='dark'] .management-panel-heading,
@@ -798,6 +805,15 @@ html[data-public-theme='dark'] .button-outline {
 
 html[data-public-theme='dark'] .button-outline:hover {
   background: var(--color-soft-green);
+}
+
+html[data-public-theme='dark'] .admin-delete-button {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+html[data-public-theme='dark'] .admin-delete-button:hover {
+  background: var(--color-danger-soft);
 }
 
 html[data-public-theme='dark'] .theme-toggle,

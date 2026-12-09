@@ -4,6 +4,8 @@ import { Boxes, Fish, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { breedingBatchService, fishService, inventoryService } from '@/services';
 import { StockRecordEntryForm } from '@/components/admin/StockRecordEntryForm';
+import { StockRecordsTable } from '@/components/admin/StockRecordsTable';
+import { BreedingBatchesTable } from '@/components/admin/BreedingBatchesTable';
 import { getServiceErrorMessage } from '@/services/http/errorMessage';
 
 export const AdminTanksPage: React.FC = () => {
@@ -31,7 +33,7 @@ export const AdminTanksPage: React.FC = () => {
   return (
     <div className="management-page">
       <div className="management-page-title">
-        <div><span className="eyebrow">FARM RECORDS</span><h1>Tank assignments</h1><p>Tank overview is derived from existing stock and breeding-batch records; no separate tank schema is used.</p></div>
+        <div><span className="eyebrow">FARM RECORDS</span><h1>Tank assignments</h1><p>Tank overview is derived from existing stock and breeding-batch records; edit or remove those records below.</p></div>
         <span className="demo-pill"><Layers size={14} /> {tanks.size} TANKS</span>
       </div>
 
@@ -56,6 +58,10 @@ export const AdminTanksPage: React.FC = () => {
           </div>
         )}
       </section>
+      {!isLoading && !error && <>
+        <StockRecordsTable records={stockQuery.data ?? []} species={speciesQuery.data ?? []} title="Stock assignments" />
+        <BreedingBatchesTable batches={batchesQuery.data ?? []} species={speciesQuery.data ?? []} />
+      </>}
     </div>
   );
 };

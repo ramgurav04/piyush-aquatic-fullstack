@@ -26,6 +26,10 @@ export class HttpInventoryService implements IInventoryService {
     return response.data;
   }
 
+  public async deleteStockRecord(id: string): Promise<void> {
+    await apiClient.delete(`/admin/stock-records/${encodeURIComponent(id)}`);
+  }
+
   public async reserveStock(speciesId: string, quantity: number): Promise<boolean> {
     const response = await apiClient.post<boolean>('/admin/stock-records/reservations', {
       speciesId,

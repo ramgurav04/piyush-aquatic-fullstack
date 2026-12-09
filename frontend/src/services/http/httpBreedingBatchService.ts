@@ -12,4 +12,16 @@ export class HttpBreedingBatchService implements IBreedingBatchService {
     const response = await apiClient.post<BreedingBatch>('/admin/breeding-batches', batch);
     return response.data;
   }
+
+  public async updateBatch(id: string, batch: BreedingBatch): Promise<BreedingBatch> {
+    const response = await apiClient.patch<BreedingBatch>(
+      `/admin/breeding-batches/${encodeURIComponent(id)}`,
+      batch
+    );
+    return response.data;
+  }
+
+  public async deleteBatch(id: string): Promise<void> {
+    await apiClient.delete(`/admin/breeding-batches/${encodeURIComponent(id)}`);
+  }
 }
