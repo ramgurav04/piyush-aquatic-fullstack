@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowRight, BadgeCheck, Droplets, Leaf, MapPin, Waves } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Droplets, Leaf } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { FishCard } from '../components/FishCard';
@@ -17,26 +17,24 @@ export const Landing: React.FC = () => {
       <section className="landing-hero" id="home" aria-labelledby="hero-heading">
         <div className="landing-hero-shade" />
         <div className="landing-hero-content">
-          <div className="eyebrow landing-hero-eyebrow"><span /> ORNAMENTAL FISH FARM · DABHIL, MAHARASHTRA</div>
-          <h1 id="hero-heading">Bring the beauty<br />of the <em>aquatic world</em><br />closer to home.</h1>
-          <p>Discover thoughtfully raised ornamental fish from our farm in Ratnagiri. Browse our collection and get in touch for individual or wholesale enquiries.</p>
+          <div className="eyebrow landing-hero-eyebrow">ORNAMENTAL FISH FARM · DABHIL, RATNAGIRI</div>
+          <h1 id="hero-heading">Freshwater fish,<br /><em>raised with care.</em></h1>
+          <p>Explore our collection and enquire about current availability.</p>
           <div className="landing-hero-actions">
-            <Link className="button button-primary" to="/catalog">Explore fish collection <ArrowRight size={17} /></Link>
-            <a className="button landing-hero-secondary" href="#about">Discover our farm <ArrowDown size={16} /></a>
+            <a className="button button-primary" href="#collection">Explore featured fish <ArrowRight size={17} /></a>
+            <Link className="button landing-hero-secondary" to="/catalog">See the full catalogue <ArrowRight size={16} /></Link>
           </div>
-          <div className="landing-hero-caption"><MapPin size={15} /> Dabhil, Taluka Khed, Ratnagiri</div>
         </div>
-        <div className="landing-hero-stamp"><Waves size={21} /><span>Ornamental fish<br /><small>Western Maharashtra</small></span></div>
       </section>
 
       <section className="landing-section landing-collection" id="collection" aria-labelledby="collection-heading">
         <div className="landing-section-heading">
           <div>
-            <span className="eyebrow">OUR COLLECTION</span>
-            <h2 id="collection-heading">Life, in every colour.</h2>
-            <p>Explore a sample of species associated with our farm. Availability changes; please enquire for current details.</p>
+            <span className="eyebrow">FEATURED FISH</span>
+            <h2 id="collection-heading">Find your next favorite.</h2>
+            <p>Ask us about current availability before ordering.</p>
           </div>
-          <Link className="arrow-link" to="/catalog">View the collection <ArrowRight size={17} /></Link>
+          <Link className="arrow-link" to="/catalog">See the full catalogue <ArrowRight size={17} /></Link>
         </div>
         {catalogQuery.isLoading ? <p className="admin-table-message" role="status">Loading the farm collection…</p>
           : errorMessage ? <p className="form-error" role="alert">{errorMessage}</p>
@@ -47,26 +45,26 @@ export const Landing: React.FC = () => {
       <section className="landing-about" id="about" aria-labelledby="about-heading">
         <div className="landing-about-photo" role="img" aria-label="Aquatic plants and freshwater aquarium" />
         <div className="landing-about-content">
-          <span className="eyebrow">ROOTED IN RATNAGIRI</span>
-          <h2 id="about-heading">A little closer to nature.</h2>
-          <p>Piyush Aquatic is an ornamental fish farm based in Dabhil, Maharashtra. This demo storefront introduces freshwater species and provides a place to begin customer enquiries.</p>
-          <p>Availability and account information shown here are demonstration content, not live farm records.</p>
+          <span className="eyebrow">OUR FARM</span>
+          <h2 id="about-heading">Local fish, thoughtful care.</h2>
+          <p>Piyush Aquatic is an ornamental fish farm in Dabhil, Ratnagiri. Explore freshwater species and contact us about availability.</p>
+          <p className="landing-demo-note">Catalog and account details are demonstration content, not live farm records.</p>
           <div className="landing-values">
             <div><Droplets /><span>Freshwater species</span></div>
             <div><Leaf /><span>Fish-keeping information</span></div>
             <div><BadgeCheck /><span>Enquiry-led catalog</span></div>
           </div>
-          <Link className="button button-dark" to="/signup">Get started <ArrowRight size={16} /></Link>
+          <Link className="button button-dark" to="/signup">Create an account <ArrowRight size={16} /></Link>
         </div>
       </section>
 
       <section className="landing-enquiry" id="enquiry" aria-labelledby="enquiry-heading">
         <div>
-          <span className="eyebrow">LET'S TALK FISH</span>
-          <h2 id="enquiry-heading">Have a question about our collection?</h2>
-          <p>Send an enquiry to start a conversation with Piyush Aquatic.</p>
+          <span className="eyebrow">ENQUIRE WITH US</span>
+          <h2 id="enquiry-heading">Want to ask about a fish?</h2>
+          <p>Browse the catalogue to find a species and send us an availability enquiry.</p>
         </div>
-        <Link to="/catalog" className="button button-primary">Send an enquiry <ArrowRight size={17} /></Link>
+        <Link to="/catalog" className="button button-primary">Browse fish &amp; enquire <ArrowRight size={17} /></Link>
       </section>
     </PublicLayout>
   );
