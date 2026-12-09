@@ -1,5 +1,7 @@
 # Migration Map & Baseline Audit
 
+> Historical migration snapshot. The route and file inventories below describe the earlier audit, not the current application. In particular, the proposed `src/shared/ui/*` component library had no application call sites and has since been removed.
+
 ## Baseline Execution Status
 Executed on `main` branch before refactoring:
 - `npm run build` in `frontend/`: **Passed** (`tsc -b && vite build` built successfully in ~10.5s).
@@ -93,7 +95,7 @@ Executed on `main` branch before refactoring:
 | `src/context/CommerceContext.tsx` | `src/modules/ecommerce/context/CommerceContext.tsx` | Customer cart-scoped state |
 | `src/pages/Dashboard.tsx` | `src/modules/farm-management/pages/Dashboard.tsx` | Farm overview dashboard |
 | `src/pages/ManagementModule.tsx` | Decomposed into dedicated pages under `src/modules/farm-management/pages/` | `SpeciesPage`, `BreedingPage`, `TanksPage`, `WaterQualityPage`, `FeedingPage`, `MortalityPage`, `InventoryPage`, `TasksPage`, `StaffPage`, `CustomersPage`, `OrdersPage`, `ReportsPage` |
-| `src/components/ui/*` & `src/components/common/*` | `src/shared/ui/*` | Reusable atomic UI components (`Button`, `Input`, `Select`, `Card`, `Badge`, `Table`, `Modal`, `EmptyState`, `Spinner`) |
+| `src/components/ui/*` & `src/components/common/*` | `src/shared/ui/*` | Historical migration target; the resulting components were unused and have since been removed |
 | `src/layouts/*` | `src/shared/layouts/*` | Unified layouts (`PublicLayout`, `CustomerLayout`, `AdminLayout`, `StaffLayout`) |
 | `src/features/*` | Cleaned up / removed | Dead, unreferenced partial prototypes |
 

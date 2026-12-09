@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Check, ClipboardList, Plus, Save } from 'lucide-react';
+import { Activity, ClipboardList, Plus, Save } from 'lucide-react';
 import { useCommerce } from '../hooks/useCommerce';
 import { customerService } from '../services';
 import { getServiceErrorMessage } from '../services/http/errorMessage';
 import type { OrderStatus } from '@/domain/orders/order';
 
-type ModuleId = 'species' | 'tanks' | 'inventory' | 'customers' | 'orders' | 'staff' | 'reports' | 'tasks' | 'water' | 'feeding' | 'mortality';
+type ModuleId = 'inventory' | 'customers' | 'orders' | 'reports' | 'water' | 'feeding' | 'mortality';
 
 interface ModuleConfig {
   title: string;
@@ -17,8 +17,6 @@ interface ModuleConfig {
 }
 
 const modules: Record<ModuleId, ModuleConfig> = {
-  species: { title: 'Species & breeding', description: 'Demo species register and breeding batch overview.', columns: ['Species', 'Category', 'Breeding batch', 'Status'], rows: [['Discus', 'Cichlid', 'Demo batch D-04', 'Monitoring'], ['Angelfish', 'Cichlid', 'Demo batch A-02', 'Active'], ['Guppy', 'Livebearer', 'Demo batch G-08', 'Active']], action: 'Add demo species' },
-  tanks: { title: 'Tank management', description: 'Example tank assignments and water log status. No readings represent real farm conditions.', columns: ['Tank', 'Assignment', 'pH', 'Temperature', 'Status'], rows: [['T-012', 'Discus · demo batch', '6.8', '28°C', 'Demo record'], ['T-045', 'Ram Cichlid · demo pair', '7.0', '27°C', 'Check flagged'], ['T-081', 'Angelfish · demo batch', '6.9', '27°C', 'Demo record']], action: 'Add demo record' },
   inventory: { title: 'Inventory & stock movements', description: 'Illustrative supplies and movement log. Quantities are not live farm stock.', columns: ['Item', 'Type', 'Movement', 'Reference'], rows: [['Pellet feed · demo', 'Feed', 'Demo entry', 'MOV-001'], ['Water conditioner · demo', 'Treatment', 'Demo entry', 'MOV-002'], ['Filter sponge · demo', 'Equipment', 'Demo entry', 'MOV-003']], action: 'Record movement' },
   customers: {
     title: 'Customer management',
@@ -30,9 +28,7 @@ const modules: Record<ModuleId, ModuleConfig> = {
     ],
   },
   orders: { title: 'Customer enquiries', description: 'Review customer enquiries and update their allowed statuses.', columns: ['Reference', 'Customer', 'Phone', 'Request', 'Status'], rows: [] },
-  staff: { title: 'Staff management', description: 'Internal access is separate from public customer registration.', columns: ['Team member', 'Role', 'Access', 'Status'], rows: [['Farm Supervisor', 'STAFF', 'Farm tasks & records', 'Demo account'], ['Ram Prakash Gurav', 'ADMIN', 'All management modules', 'Demo account']] },
   reports: { title: 'Reports & analytics', description: 'Sample indicators only; no live sales, stock, breeding, or water records are connected.', columns: ['Report', 'Period', 'Indicator', 'Data source'], rows: [['Enquiry activity', 'Demo month', 'Illustrative', 'Browser mock data'], ['Water record trends', 'Demo week', 'Illustrative', 'Browser mock data'], ['Inventory movement', 'Demo month', 'Illustrative', 'Browser mock data']] },
-  tasks: { title: 'Assigned tasks', description: 'Mark a task complete to demonstrate the staff workflow.', columns: ['Task', 'Area', 'Due', 'Status'], rows: [['Review demo tank T-012 log', 'Water quality', 'Today', 'Open'], ['Record demo feeding round', 'Feeding', 'Today', 'Open'], ['Check demo equipment log', 'Inventory', 'Tomorrow', 'Open']], action: 'Mark task complete' },
   water: { title: 'Water quality records', description: 'Sample readings are illustrative only and must not be used as real farm conditions.', columns: ['Tank', 'pH', 'Dissolved oxygen', 'Temperature', 'Ammonia'], rows: [['T-012 · demo', '6.8', '7.1 mg/L', '28°C', '0.02 mg/L'], ['T-045 · demo', '7.0', '6.8 mg/L', '27°C', '0.03 mg/L']], action: 'Add demo reading' },
   feeding: { title: 'Feeding records', description: 'Add a local demo record to illustrate the workflow.', columns: ['Tank / batch', 'Feed type', 'Recorded', 'Note'], rows: [['T-012 · demo', 'Pellet · demo', 'Today · demo', 'Routine sample'], ['T-045 · demo', 'Live feed · demo', 'Yesterday · demo', 'Illustrative only']], action: 'Record feeding' },
   mortality: { title: 'Fish mortality records', description: 'Use only actual verified farm observations in a production system.', columns: ['Tank / batch', 'Species', 'Count', 'Recorded'], rows: [['T-012 · demo', 'Discus', '0 · sample', 'Today · demo'], ['T-045 · demo', 'Ram Cichlid', '1 · sample', 'Yesterday · demo']], action: 'Record observation' },
@@ -54,7 +50,6 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
     enabled: module === 'customers' || module === 'orders',
   });
   const [rows, setRows] = useState(config.rows);
-  const [completed, setCompleted] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [requestError, setRequestError] = useState('');
   const customerRows = (customerQuery.data ?? []).map((customer) => [
@@ -76,12 +71,6 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
     }
   };
   const addRecord = () => {
-    if (module === 'tasks') {
-      const current = rows.find((row) => row[3] === 'Open' && !completed.includes(row[0]));
-      if (current) setCompleted((done) => [...done, current[0]]);
-      setMessage(current ? `Completed: ${current[0]}` : 'All sample tasks are complete.');
-      return;
-    }
     const newRow = config.columns.map((_, index) => index === 0 ? `New ${module} demo entry` : 'Demo entry');
     setRows((current) => [...current, newRow]);
     setMessage('A local demo row was added. No data was sent to a server.');
@@ -157,13 +146,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
                   ))
                   : displayedRows.map((row, rowIndex) => (
                     <tr key={`${row[0]}-${rowIndex}`}>
-                      {row.map((cell, index) => (
-                        <td key={`${cell}-${index}`}>
-                          {module === 'tasks' && index === 3 && completed.includes(row[0])
-                            ? <span className="status-pill status-completed"><Check size={13} /> COMPLETED</span>
-                            : cell}
-                        </td>
-                      ))}
+                      {row.map((cell, index) => <td key={`${cell}-${index}`}>{cell}</td>)}
                     </tr>
                   ))}
               </tbody>
