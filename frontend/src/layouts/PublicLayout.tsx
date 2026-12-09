@@ -9,8 +9,9 @@ interface PublicLayoutProps {
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children, mainClassName }) => (
   <div className="site-shell">
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <PublicNavbar />
-    <main className={mainClassName}>{children}</main>
+    <main id="main-content" className={mainClassName}>{children}</main>
     <PublicFooter />
   </div>
 );
