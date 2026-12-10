@@ -72,6 +72,8 @@ describe('admin customer enquiries', () => {
     expect(screen.getByText('Customer One')).toBeTruthy();
     expect(screen.getByText('Customer Two')).toBeTruthy();
     expect(screen.getByText('—')).toBeTruthy();
+    expect(screen.getAllByText('PENDING')).toHaveLength(2);
+    expect(screen.queryByLabelText('Update ENQ-1 status')).toBeNull();
     expect(mocks.getCustomers).toHaveBeenCalledOnce();
   });
 });

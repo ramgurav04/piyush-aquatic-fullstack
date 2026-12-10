@@ -29,4 +29,16 @@ export class HttpFishService implements IFishService {
     const response = await apiClient.post<Species>('/admin/species', { species, listing });
     return response.data;
   }
+
+  public async updateSpecies(id: string, species: Species): Promise<Species> {
+    const response = await apiClient.patch<Species>(
+      `/admin/species/${encodeURIComponent(id)}`,
+      species
+    );
+    return response.data;
+  }
+
+  public async deleteSpecies(id: string): Promise<void> {
+    await apiClient.delete(`/admin/species/${encodeURIComponent(id)}`);
+  }
 }

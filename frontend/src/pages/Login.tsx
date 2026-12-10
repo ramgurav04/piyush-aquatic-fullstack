@@ -2,10 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Building2, Eye, EyeOff, Fish, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { PublicNavbar } from '../components/PublicNavbar';
-import { PublicFooter } from '../components/PublicFooter';
 import { apiConfig } from '../services/apiConfig';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { PublicLayout } from '../layouts/PublicLayout';
 import type { CustomerAccountType, UserRole } from '../types/user';
 
 interface LoginProps {
@@ -50,9 +49,7 @@ export const Login: React.FC<LoginProps> = ({ managementRole, customerType }) =>
 
   if (chooseCustomerType) {
     return (
-      <div className="site-shell">
-        <PublicNavbar />
-        <main className="auth-page">
+      <PublicLayout mainClassName="auth-page">
           <section className="auth-card">
             <div className="auth-card-top"><Link className="auth-brand" to="/"><span className="brand-mark"><Fish size={23} /></span><span>Piyush <b>Aquatic</b></span></Link><ThemeToggle /></div>
             <span className="eyebrow">CUSTOMER PORTAL</span>
@@ -72,17 +69,12 @@ export const Login: React.FC<LoginProps> = ({ managementRole, customerType }) =>
             </div>
             <p className="auth-switch">New to Piyush Aquatic? <Link to="/signup">Create a customer account</Link></p>
           </section>
-        </main>
-        <PublicFooter />
-      </div>
+      </PublicLayout>
     );
   }
 
-  return (
-    <div className="site-shell">
-      {!management && <PublicNavbar />}
-      <main className="auth-page">
-        <section className="auth-card">
+  const loginCard = (
+    <section className="auth-card">
           <div className="auth-card-top"><Link className="auth-brand" to="/"><span className="brand-mark"><Fish size={23} /></span><span>Piyush <b>Aquatic</b></span></Link><ThemeToggle /></div>
           <span className="eyebrow">{management ? 'RESTRICTED FARM ACCESS' : 'CUSTOMER PORTAL'}</span>
           <h1>{managementRole ? `${managementRole === 'ADMIN' ? 'Administrator' : 'Staff'} sign in` : `${customerType === 'BUSINESS' ? 'Business' : 'Individual'} customer sign in`}</h1>
@@ -103,9 +95,10 @@ export const Login: React.FC<LoginProps> = ({ managementRole, customerType }) =>
           {!management && apiConfig.isMockMode && <p className="demo-credentials"><b>{customerType === 'BUSINESS' ? 'Business' : 'Individual'} customer demo</b><br />{customerType === 'BUSINESS' ? 'business@piyushaquatic.com' : 'individual@piyushaquatic.com'} / CustomerDemo123!</p>}
           {management && <p className="auth-switch"><Link to="/management/login">Choose another farm sign-in</Link></p>}
           <p className="auth-disclaimer">{management && !apiConfig.isMockMode ? 'Farm access is verified by the Spring Boot backend. Passwords are never stored in the browser.' : !management && !apiConfig.isMockMode ? 'Customer sign-in uses a secure server session. Email verification and password recovery are not currently available.' : 'Customer demo accounts use browser storage. Farm management access is verified by the Spring Boot backend when API mode is enabled.'}</p>
-        </section>
-      </main>
-      {!management && <PublicFooter />}
-    </div>
+    </section>
   );
+
+  return management
+    ? <div className="site-shell"><main className="auth-page">{loginCard}</main></div>
+    : <PublicLayout mainClassName="auth-page">{loginCard}</PublicLayout>;
 };

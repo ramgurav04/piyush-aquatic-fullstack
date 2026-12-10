@@ -7,6 +7,8 @@ import type { BreedingBatch } from '@/domain/fish/batch';
 import { breedingBatchService, fishService } from '@/services';
 import { getServiceErrorMessage } from '@/services/http/errorMessage';
 import { apiConfig } from '@/services/apiConfig';
+import { SpeciesTable } from '@/components/admin/SpeciesTable';
+import { BreedingBatchesTable } from '@/components/admin/BreedingBatchesTable';
 
 const categories: FishCategory[] = ['Cichlid', 'Livebearer', 'Catfish', 'Arowana'];
 const careLevels: NonNullable<Species['careLevel']>[] = ['Easy', 'Moderate', 'Advanced'];
@@ -96,6 +98,10 @@ export const AdminSpeciesPage: React.FC = () => {
 
   const isLoading = speciesQuery.isLoading || batchesQuery.isLoading;
   const loadError = speciesQuery.error || batchesQuery.error;
+  const batchCounts = new Map<string, number>();
+  for (const batch of batchesQuery.data ?? []) {
+    batchCounts.set(batch.speciesId, (batchCounts.get(batch.speciesId) ?? 0) + 1);
+  }
 
   return (
     <div className="management-page">
@@ -183,38 +189,20 @@ export const AdminSpeciesPage: React.FC = () => {
         </section>
       </div>
 
-      <section className="management-panel">
-        <div className="management-panel-heading"><div><Fish size={18} /><b>Species catalog</b></div><Link to="/admin/inventory">Add stock <ArrowRight size={15} /></Link></div>
-        {isLoading ? <p className="admin-table-message" role="status">Loading species and breeding records…</p> : loadError ? null : (
-          <div className="management-table-wrap">
-            <table className="management-table">
-              <thead><tr><th>Species</th><th>Scientific name</th><th>Category</th><th>Care</th><th>Temperature</th><th>pH</th><th>Batches</th></tr></thead>
-              <tbody>
-                {speciesQuery.data?.map((species) => {
-                  const batches = batchesQuery.data?.filter((batch) => batch.speciesId === species.id).length ?? 0;
-                  return <tr key={species.id}><td>{species.name}</td><td>{species.scientificName}</td><td>{species.category}</td><td>{species.careLevel ?? '—'}</td><td>{species.tempRangeCelsius ?? '—'}</td><td>{species.phRange ?? '—'}</td><td>{batches}</td></tr>;
-                })}
-                {!speciesQuery.data?.length && <tr><td colSpan={7}>No species have been recorded.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="management-panel">
-        <div className="management-panel-heading"><div><Fish size={18} /><b>Breeding batches</b></div><Link to="/admin/tanks">Tank overview <ArrowRight size={15} /></Link></div>
-        {isLoading ? <p className="admin-table-message" role="status">Loading breeding batches…</p> : loadError ? null : (
-          <div className="management-table-wrap">
-            <table className="management-table">
-              <thead><tr><th>Batch</th><th>Species</th><th>Tank</th><th>Start date</th><th>Fry</th><th>Stage</th><th>Notes</th></tr></thead>
-              <tbody>
-                {batchesQuery.data?.map((batch) => <tr key={batch.id}><td className="table-code">{batch.id}</td><td>{speciesQuery.data?.find((species) => species.id === batch.speciesId)?.name ?? batch.speciesId}</td><td>{batch.tankId}</td><td>{batch.startDate}</td><td>{batch.fryCount}</td><td>{batch.status}</td><td>{batch.notes || '—'}</td></tr>)}
-                {!batchesQuery.data?.length && <tr><td colSpan={7}>No breeding batches have been recorded.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {isLoading
+        ? <p className="admin-table-message" role="status">Loading species and breeding records…</p>
+        : !loadError && <>
+          <SpeciesTable
+            species={speciesQuery.data ?? []}
+            batchCounts={batchCounts}
+            headerAction={<Link to="/admin/inventory">Add stock <ArrowRight size={15} /></Link>}
+          />
+          <BreedingBatchesTable
+            batches={batchesQuery.data ?? []}
+            species={speciesQuery.data ?? []}
+            headerAction={<Link to="/admin/tanks">Tank overview <ArrowRight size={15} /></Link>}
+          />
+        </>}
     </div>
   );
 };

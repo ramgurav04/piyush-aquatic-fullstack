@@ -168,6 +168,13 @@ VITE_USE_MOCKS=false
 
 After deployment, set the backend's `FRONTEND_ORIGIN` to the deployed Vercel origin (for example `https://your-project.vercel.app`). Redeploy the frontend after changing its `VITE_*` variables.
 
+#### Redeploy checklist
+
+- For backend code changes, redeploy the backend service from the `backend` Docker build context and wait for `GET /actuator/health` to report healthy.
+- For frontend code changes, redeploy the Vercel project with root directory `frontend`. `VITE_API_BASE_URL` and `VITE_USE_MOCKS` are build-time values, so save changes in the Vercel project's environment-variable settings and create a fresh deployment for them to take effect.
+- If the frontend's public origin changes, update the backend's `FRONTEND_ORIGIN` setting and redeploy the backend. Keep the frontend API URL pointed at the HTTPS backend URL.
+- When the provider is connected to the source repository, deploy the intended branch using its normal deployment flow; otherwise start the deployment from that provider's project dashboard. Never put database credentials or bootstrap passwords in frontend variables.
+
 ### Customer data and TiDB rollout
 
 The H2 and TiDB startup schemas add three additive tables: `customer_accounts`, `customer_orders`, and `customer_order_items`. They do not alter or remove existing deployed tables or rows. For existing TiDB databases, review `backend/src/main/resources/schema-tidb.sql` and execute a DBA-approved, non-destructive rollout of these `CREATE TABLE IF NOT EXISTS` statements before enabling customer API traffic. Existing catalog and fish data remain unchanged; there is no automatic migration or backfill for demo browser accounts or orders.

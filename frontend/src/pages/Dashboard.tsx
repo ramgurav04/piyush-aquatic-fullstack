@@ -22,7 +22,7 @@ export const Dashboard: React.FC = () => {
     { label: 'Species', value: speciesQuery.data?.length, note: 'In the catalog', icon: Fish },
     { label: 'Tank assignments', value: tankCount, note: 'From stock and batch records', icon: Layers },
     { label: 'Stock records', value: stockQuery.data?.length, note: 'Across assigned tanks', icon: Boxes },
-    { label: 'Customer enquiries', value: ordersQuery.data?.length, note: 'Saved browser records', icon: ShoppingBag },
+    { label: 'Customer enquiries', value: ordersQuery.data?.length, note: apiConfig.isMockMode ? 'Saved in this browser' : 'Saved by the farm API', icon: ShoppingBag },
   ];
 
   return (
@@ -37,7 +37,7 @@ export const Dashboard: React.FC = () => {
         {stats.map(({ label, value, note, icon: Icon }) => (
           <article className="management-stat" key={label}>
             <span className="stat-icon cyan"><Icon /></span>
-            <div><small>{label}</small><b>{loading ? '…' : value ?? 0}</b><span>{note}</span></div>
+            <div><small>{label}</small><b>{loading ? '…' : error ? '—' : value ?? 0}</b><span>{note}</span></div>
           </article>
         ))}
       </div>

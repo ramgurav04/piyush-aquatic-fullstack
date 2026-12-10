@@ -22,6 +22,23 @@ export class MockBreedingBatchService implements IBreedingBatchService {
     storage.setItem(BREEDING_BATCHES_STORAGE_KEY, [...batches, newBatch]);
     return newBatch;
   }
+
+  public async updateBatch(id: string, batch: BreedingBatch): Promise<BreedingBatch> {
+    if (batch.id !== id) throw new Error('The breeding batch ID cannot be changed.');
+    const batches = await this.getBatches();
+    const index = batches.findIndex((item) => item.id === id);
+    if (index === -1) throw new Error(`Breeding batch "${id}" was not found.`);
+    batches[index] = batch;
+    storage.setItem(BREEDING_BATCHES_STORAGE_KEY, batches);
+    return batch;
+  }
+
+  public async deleteBatch(id: string): Promise<void> {
+    const batches = await this.getBatches();
+    const remaining = batches.filter((batch) => batch.id !== id);
+    if (remaining.length === batches.length) throw new Error(`Breeding batch "${id}" was not found.`);
+    storage.setItem(BREEDING_BATCHES_STORAGE_KEY, remaining);
+  }
 }
 
 export const mockBreedingBatchService = new MockBreedingBatchService();

@@ -3,8 +3,7 @@ import { ArrowLeft, Fish } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { CustomerLayout } from '@/layouts/CustomerLayout';
-import { PublicFooter } from '@/components/PublicFooter';
-import { PublicNavbar } from '@/components/PublicNavbar';
+import { PublicLayout } from '@/layouts/PublicLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommerce } from '@/hooks/useCommerce';
 import { fishService } from '@/services';
@@ -34,20 +33,22 @@ const ProductDetailsContent: React.FC<{ id?: string }> = ({ id }) => {
     return <div className="empty-panel"><Fish size={25} /><b>Fish not found</b><span>This product is not in the current catalog.</span><Link className="button button-outline" to="/products">Back to collection</Link></div>;
   }
 
-  return <section className="management-panel">
+  return <section className="management-panel product-details-panel">
     <Link className="back-link" to="/products"><ArrowLeft size={16} /> Fish collection</Link>
-    <div className="fish-grid" style={{ alignItems: 'start', marginTop: '1.5rem' }}>
-      <img src={product.imageUrl} alt={product.name} style={{ width: '100%', borderRadius: '1rem', objectFit: 'cover' }} />
-      <div>
+    <div className="product-detail-grid">
+      <img className="product-detail-image" src={product.imageUrl} alt={product.name} />
+      <div className="product-detail-content">
         <span className="eyebrow">{product.category}</span>
         <h1>{product.name}</h1>
-        <p><i>{product.scientificName}</i></p>
+        <p className="product-scientific-name"><i>{product.scientificName}</i></p>
         <p>{product.description}</p>
-        <p><b>{product.availability}</b></p>
-        <p>{product.demoPriceLabel}</p>
-        {product.careLevel && <p>Care: {product.careLevel}</p>}
-        {product.tempRangeCelsius && <p>Temperature: {product.tempRangeCelsius}</p>}
-        {product.phRange && <p>pH: {product.phRange}</p>}
+        <p className="product-detail-availability">{product.availability}</p>
+        <p className="product-detail-price">{product.demoPriceLabel}</p>
+        <dl className="product-care-list">
+          {product.careLevel && <div><dt>Care level</dt><dd>{product.careLevel}</dd></div>}
+          {product.tempRangeCelsius && <div><dt>Temperature</dt><dd>{product.tempRangeCelsius}</dd></div>}
+          {product.phRange && <div><dt>pH range</dt><dd>{product.phRange}</dd></div>}
+        </dl>
         {user?.role === 'CUSTOMER'
           ? <button className="button button-primary" type="button" onClick={() => { addToCart(product.id); setNotice(`${product.name} added to your enquiry list.`); }}>Add to enquiry</button>
           : <Link className="button button-primary" to="/login">Sign in to enquire</Link>}
@@ -64,5 +65,5 @@ export const ProductDetails: React.FC = () => {
 
   return user?.role === 'CUSTOMER'
     ? <CustomerLayout>{content}</CustomerLayout>
-    : <div className="site-shell"><PublicNavbar /><main className="public-catalog-container">{content}</main><PublicFooter /></div>;
+    : <PublicLayout mainClassName="public-catalog-container">{content}</PublicLayout>;
 };

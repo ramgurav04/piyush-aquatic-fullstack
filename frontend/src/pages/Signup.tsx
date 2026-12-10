@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Fish, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { PublicNavbar } from '../components/PublicNavbar';
-import { PublicFooter } from '../components/PublicFooter';
 import { useAuth } from '../hooks/useAuth';
 import { apiConfig } from '../services/apiConfig';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { PublicLayout } from '../layouts/PublicLayout';
 import type { CustomerAccountType } from '../types/user';
 
 export const Signup: React.FC = () => {
@@ -56,9 +55,7 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <div className="site-shell">
-      <PublicNavbar />
-      <main className="auth-page signup-page">
+    <PublicLayout mainClassName="auth-page signup-page">
         <section className="auth-card">
           <div className="auth-card-top"><Link className="auth-brand" to="/"><span className="brand-mark"><Fish size={23} /></span><span>Piyush <b>Aquatic</b></span></Link><ThemeToggle /></div>
           <span className="eyebrow">CUSTOMER REGISTRATION</span>
@@ -88,8 +85,6 @@ export const Signup: React.FC = () => {
           <p className="auth-switch">Already registered? <Link to="/login">Sign in</Link></p>
           <p className="auth-disclaimer">{apiConfig.isMockMode ? 'Demo registration is stored in this browser only. Do not reuse a sensitive password in demo mode.' : 'Your password is securely hashed by the farm API. Email verification and password recovery are not currently available.'}</p>
         </section>
-      </main>
-      <PublicFooter />
-    </div>
+    </PublicLayout>
   );
 };

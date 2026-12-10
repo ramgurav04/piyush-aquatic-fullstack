@@ -39,6 +39,32 @@ public class AdminRecordService {
     return species;
   }
 
+  @Transactional
+  public SpeciesDto updateSpecies(String id, SpeciesDto updates) {
+    repository.findSpecies(id)
+        .orElseThrow(() -> new NotFoundException("Species was not found."));
+    if (!id.equals(updates.id())) {
+      throw new IllegalArgumentException("The species ID cannot be changed.");
+    }
+    repository.updateSpecies(updates);
+    return updates;
+  }
+
+  @Transactional
+  public void deleteSpecies(String id) {
+    if (repository.findSpecies(id).isEmpty()) {
+      throw new NotFoundException("Species was not found.");
+    }
+    if (repository.speciesHasReferences(id)) {
+      throw new ConflictException(
+          "Cannot delete this species while a catalog listing, stock record, or breeding batch references it. Remove those related records first; no data was deleted."
+      );
+    }
+    if (!repository.deleteSpecies(id)) {
+      throw new NotFoundException("Species was not found.");
+    }
+  }
+
   public List<BreedingBatchDto> getBreedingBatches() {
     return repository.findAllBatches();
   }
@@ -53,6 +79,26 @@ public class AdminRecordService {
     );
     repository.insertBatch(batch);
     return batch;
+  }
+
+  @Transactional
+  public BreedingBatchDto updateBreedingBatch(String id, BreedingBatchDto updates) {
+    repository.findBatch(id)
+        .orElseThrow(() -> new NotFoundException("Breeding batch was not found."));
+    if (!id.equals(updates.id())) {
+      throw new IllegalArgumentException("The breeding batch ID cannot be changed.");
+    }
+    ensureSpeciesExists(updates.speciesId());
+    validateCounts(updates.fryCount(), null, null);
+    repository.updateBatch(updates);
+    return updates;
+  }
+
+  @Transactional
+  public void deleteBreedingBatch(String id) {
+    if (!repository.deleteBatch(id)) {
+      throw new NotFoundException("Breeding batch was not found.");
+    }
   }
 
   public List<StockRecordDto> getStockRecords() {
@@ -88,6 +134,13 @@ public class AdminRecordService {
     );
     repository.updateStockRecord(updated);
     return updated;
+  }
+
+  @Transactional
+  public void deleteStockRecord(String id) {
+    if (!repository.deleteStockRecord(id)) {
+      throw new NotFoundException("Stock record was not found.");
+    }
   }
 
   @Transactional

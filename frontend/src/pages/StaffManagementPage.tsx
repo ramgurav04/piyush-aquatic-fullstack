@@ -96,7 +96,21 @@ export const StaffManagementPage: React.FC = () => {
   };
 
   if (apiConfig.isMockMode) {
-    return <section className="management-panel"><p className="admin-table-message">Staff accounts and assignments require the Spring Boot API. Set <code>VITE_USE_MOCKS=false</code> and configure the backend before managing staff.</p></section>;
+    return (
+      <div className="management-page">
+        <div className="management-page-title">
+          <div><span className="eyebrow">TEAM OPERATIONS</span><h1>Staff & work assignments</h1><p>Create staff login accounts and assign trackable work.</p></div>
+          <span className="demo-pill">API REQUIRED</span>
+        </div>
+        <section className="management-panel">
+          <div className="admin-empty-state">
+            <ClipboardList size={24} />
+            <b>Staff management needs the farm API</b>
+            <p>Configure the backend and set <code>VITE_USE_MOCKS=false</code> to create staff accounts and assign work.</p>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (

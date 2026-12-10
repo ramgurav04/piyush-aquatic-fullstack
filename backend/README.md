@@ -63,9 +63,12 @@ For a container image, run `docker build -t piyush-aquatic-api .` from this dire
 | Method | Path | Purpose |
 |---|---|---|
 | `GET`, `POST` | `/api/v1/admin/species` | List species; create a species and catalog listing |
+| `PATCH`, `DELETE` | `/api/v1/admin/species/{id}` | Update a species or delete it when it has no related records |
 | `GET`, `POST` | `/api/v1/admin/breeding-batches` | List and create breeding batches |
+| `PATCH`, `DELETE` | `/api/v1/admin/breeding-batches/{id}` | Update or delete a breeding batch |
 | `GET`, `POST` | `/api/v1/admin/stock-records` | List and create stock records |
 | `PUT`, `PATCH` | `/api/v1/admin/stock-records/{id}` | Update an existing stock record |
+| `DELETE` | `/api/v1/admin/stock-records/{id}` | Delete an existing stock record |
 | `POST` | `/api/v1/admin/stock-records/reservations` | Atomically reserve available stock |
 | `GET`, `POST` | `/api/v1/admin/staff` | List staff and create staff accounts |
 | `GET`, `POST` | `/api/v1/admin/assignments` | View assignments and assign work |

@@ -43,7 +43,21 @@ export const StaffTasksPage: React.FC = () => {
   };
 
   if (apiConfig.isMockMode) {
-    return <section className="management-panel"><p className="admin-table-message">Your assigned work appears here when the Spring Boot API is enabled.</p></section>;
+    return (
+      <div className="management-page">
+        <div className="management-page-title">
+          <div><span className="eyebrow">MY WORK</span><h1>Assigned tasks</h1><p>Review your assignments and update their progress.</p></div>
+          <span className="demo-pill">API REQUIRED</span>
+        </div>
+        <section className="management-panel">
+          <div className="admin-empty-state">
+            <ClipboardCheck size={24} />
+            <b>Staff assignments need the farm API</b>
+            <p>Your administrator-managed tasks appear here when the Spring Boot API is enabled. No sample assignments are shown as real work.</p>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
