@@ -851,3 +851,138 @@ html[data-public-theme='dark'] [role='dialog'] {
 html[data-public-theme='dark'] :focus-visible { outline-color: var(--color-focus); box-shadow: 0 0 0 2px var(--color-background); }
 
 .management-message { margin: 12px 16px; }
+
+/* Shared presentation polish: protect narrow layouts without changing page behavior. */
+html { overflow-x: clip; }
+body { line-height: 1.5; }
+button, a, input, select, textarea { scroll-margin-block: 12px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline-offset: 3px;
+}
+.public-nav, .portal-header, .management-header { min-width: 0; }
+.public-links { max-height: calc(100dvh - 68px); overflow-y: auto; }
+.management-header-actions, .portal-header-actions { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.management-table-wrap { max-width: 100%; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.management-table { min-width: 100%; }
+.catalog-controls > *, .filter-field, .search-field { min-width: 0; }
+.filter-field select { min-width: 0; }
+.admin-entry-panel, .management-panel, .portal-section, .auth-card { min-width: 0; }
+.admin-inline-actions { align-items: center; }
+.admin-inline-actions a, .portal-section-heading > a { min-height: 36px; }
+.stock-record-actions .button { min-height: 36px; }
+.field-label input, .field-label textarea, .field-label select,
+.admin-field input, .admin-field select, .admin-field textarea,
+.task-status-select { min-height: 42px; }
+.portal-nav, .management-nav { scrollbar-width: thin; scrollbar-color: var(--color-muted) transparent; }
+.public-links a, .portal-nav-link, .management-nav-link { min-height: 44px; }
+
+@media (max-width: 820px) {
+  .public-nav { z-index: 30; }
+  .public-links { top: 100%; max-height: calc(100dvh - 68px); }
+  .management-header, .portal-header { align-items: flex-start; }
+  .management-header-actions, .portal-header-actions { gap: 7px; }
+  .management-content, .portal-content { min-width: 0; }
+  .management-page { gap: 16px; }
+  .management-panel-heading { gap: 10px; }
+  .management-table-wrap { border-top: 1px solid var(--color-border); }
+  .management-table th, .management-table td { padding: 11px 12px; }
+  .auth-card { border-radius: 12px; }
+  .landing-hero { background-position: 58% center; }
+  .landing-about-photo { min-height: clamp(240px, 42vw, 340px); }
+}
+
+@media (max-width: 540px) {
+  .public-nav { padding-inline: 14px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 39px; height: 39px; }
+  .theme-toggle { min-height: 40px; }
+  .landing-section { padding-inline: 16px; }
+  .landing-about-content { padding: 38px 20px; }
+  .landing-trust-points { gap: 17px; }
+  .landing-enquiry { padding-inline: 18px; }
+  .landing-enquiry-actions { width: 100%; }
+  .landing-enquiry-actions .button { flex: 1 1 100%; }
+  .footer-main { padding-inline: 18px; }
+  .management-content, .portal-content { padding-inline: 12px; }
+  .management-header, .portal-header { flex-wrap: wrap; gap: 9px; }
+  .management-header-actions, .portal-header-actions { width: 100%; justify-content: flex-start; }
+  .portal-header-actions .cart-link { margin-right: auto; }
+  .portal-content, .management-content { padding-top: 13px; }
+  .portal-section, .checkout-card, .profile-card { padding: 14px; }
+  .portal-section-heading { align-items: flex-start; flex-direction: column; }
+  .portal-section-heading > a { white-space: normal; }
+  .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .filter-field { padding-inline: 8px; }
+  .filter-field select { font-size: 10px; }
+  .catalog-results { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .cart-item-info { min-width: 0; }
+  .cart-item-info h3, .cart-item-info span, .cart-item-info small { overflow-wrap: anywhere; }
+  .quantity-control { flex: 0 0 auto; }
+  .remove-button { min-width: 36px; min-height: 36px; }
+  .management-page-title h1, .portal-page-title h1 { font-size: clamp(25px, 7vw, 32px); }
+  .management-panel-heading { flex-direction: row; align-items: center; }
+  .admin-stock-form-grid, .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-field-wide { grid-column: auto; }
+  .admin-shortcut-grid { gap: 1px; }
+  .stock-record-actions { align-items: stretch; }
+  .stock-record-actions .button { white-space: nowrap; }
+  .confirmation-card { margin: 20px auto; padding: 26px 18px; }
+  .confirmation-card h1 { font-size: 29px; }
+}
+
+@media (max-width: 390px) {
+  .public-links { padding-inline: 14px; }
+  .landing-hero-content { padding-inline: 17px; }
+  .landing-hero h1 { font-size: clamp(36px, 11vw, 44px); }
+  .landing-hero-actions { align-items: stretch; flex-direction: column; }
+  .landing-hero-actions .button { width: 100%; }
+  .auth-page { padding-inline: 10px; }
+  .auth-card { padding: 23px 16px; }
+  .auth-card h1 { font-size: 29px; }
+  .login-account-select { grid-template-columns: 1fr; }
+  .catalog-controls { grid-template-columns: minmax(0, 1fr); }
+  .search-field { grid-column: auto; }
+  .management-stat-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-inline-actions { gap: 6px; }
+}
+
+/* Improve legibility in the management workspace and make reports easier to scan. */
+.management-nav-link { font-size: 12px; }
+.management-header strong { font-size: 14px; }
+.management-page-title p { font-size: 13px; }
+.management-panel-heading b { font-size: 13px; }
+.management-table th { font-size: 11px; }
+.management-table td { font-size: 12px; }
+.admin-field { font-size: 11px; }
+.admin-form-error, .inline-feedback, .management-panel > .demo-note { font-size: 11px; }
+.demo-pill { font-size: 9px; }
+
+.reports-panel {
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(22, 43, 58, .06);
+}
+.reports-panel .management-panel-heading {
+  min-height: 64px;
+  padding-inline: 20px;
+}
+.reports-table { min-width: 700px; }
+.reports-table th {
+  padding-block: 14px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.reports-table td { padding-block: 15px; }
+.reports-table td:first-child { color: var(--color-text); font-weight: 700; }
+.reports-table td:nth-child(2),
+.reports-table td:last-child { color: var(--color-muted); }
+.reports-table tbody tr { transition: background-color .15s ease; }
+.reports-table tbody tr:hover { background: var(--color-background); }
+.management-page-reports .management-table-wrap:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 820px) {
+  .reports-panel .management-panel-heading { min-height: 60px; padding-inline: 14px; }
+  .reports-table th, .reports-table td { padding-inline: 12px; }
+}

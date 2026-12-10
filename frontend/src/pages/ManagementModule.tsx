@@ -72,7 +72,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
   const isLiveModule = module === 'orders' || module === 'customers';
 
   return (
-    <div className="management-page">
+    <div className={`management-page${module === 'reports' ? ' management-page-reports' : ''}`}>
       <div className="management-page-title">
         <div>
           <span className="eyebrow">FARM MANAGEMENT</span>
@@ -81,7 +81,7 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
         </div>
         <span className="demo-pill"><Activity size={14} />{isLiveModule ? 'CONNECTED' : 'DEMO MODULE'}</span>
       </div>
-      <section className="management-panel">
+      <section className={`management-panel${module === 'reports' ? ' reports-panel' : ''}`}>
         <div className="management-panel-heading">
           <div><ClipboardList size={19} /><b>{config.title} records</b></div>
           {config.action && <button className="button button-outline small-button" onClick={addRecord}><Plus size={15} />{config.action}</button>}
@@ -91,8 +91,8 @@ export const ManagementModule: React.FC<ManagementModuleProps> = ({ module }) =>
         ) : loadError ? (
           <p className="form-error management-message" role="alert">{loadError} Reload the page to try again.</p>
         ) : (
-          <div className="management-table-wrap">
-            <table className="management-table">
+          <div className="management-table-wrap" tabIndex={module === 'reports' ? 0 : undefined}>
+            <table className={`management-table${module === 'reports' ? ' reports-table' : ''}`}>
               <thead><tr>{config.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
               <tbody>
                 {module === 'orders'
