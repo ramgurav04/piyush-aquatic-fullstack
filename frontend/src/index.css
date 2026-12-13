@@ -1285,6 +1285,80 @@ html[data-public-theme='dark'] .button-outline { color: var(--color-primary); ba
 html[data-public-theme='dark'] .button-outline:hover { background: var(--color-soft-green); }
 html[data-public-theme='dark'] .admin-delete-button { color: var(--color-danger); border-color: var(--color-danger); }
 html[data-public-theme='dark'] .admin-delete-button:hover { background: var(--color-danger-soft); }
-html[data-public-theme='dark'] .theme-toggle,
-html[data-public-theme='dark'] .portal-mobile-logout,
-html[data-public-theme='dark'] .management-mobile-logout { color: var(--color-text); border-color: var(--color-border); background: var(--color-surface); }
+
+
+html[data-public-theme='dark'] .theme-toggle {
+  color: var(--color-text);
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.theme-toggle {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus,
+.theme-toggle:active {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ========== FIXES: paste at the very END of your main CSS ========== */
+
+/* 1. Mobile: navbar fully visible, no three-line menu */
+@media (max-width: 900px) {
+  :root { --nav-height: 128px; }
+  .public-nav { height: auto; flex-wrap: wrap; justify-content: center; gap: 4px; padding-block: 10px; }
+  .mobile-menu { display: none; }
+  .public-links {
+    display: flex; position: static; width: 100%; max-height: none; overflow: visible;
+    flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 4px 14px; padding: 0; background: transparent; border: 0; box-shadow: none;
+  }
+  .public-links a { min-height: 40px; padding: 0 2px; border: 0; font-size: 13px; }
+  .public-links a:not(.nav-cta)::after { display: block; bottom: 4px; }
+  .public-links .theme-toggle { align-self: center; margin: 0; }
+  .public-links .nav-cta { min-height: 36px; margin: 0; padding: 0 14px; }
+}
+
+/* 2. "How it works" steps: correct columns on tablet and mobile */
+@media (min-width: 769px) and (max-width: 1000px) {
+  .landing-process-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 768px) {
+  .landing-process-grid { grid-template-columns: minmax(0, 1fr); }
+  .landing-process-grid li { padding: 0; }
+}
+
+/* 3. Section links were leaving a double gap under the navbar */
+.landing-section-anchor { scroll-margin-top: 0; }
+
+/* 4. Theme button: show the focus ring for keyboard users */
+.theme-toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* 5. Dark mode: text that was hard or impossible to read */
+:where(html[data-public-theme='dark']) .field-label { color: var(--color-text); }
+:where(html[data-public-theme='dark']) .management-table td { color: var(--color-text); }
+html[data-public-theme='dark'] .fish-category { background: rgba(0, 0, 0, .75); border-color: var(--color-border); }
+html[data-public-theme='dark'] .status-pending,
+html[data-public-theme='dark'] .stat-icon.amber { color: var(--color-warning); }
+html[data-public-theme='dark'] .account-type-badge,
+html[data-public-theme='dark'] .catalog-count,
+html[data-public-theme='dark'] .management-login-icon.admin { background: var(--color-soft-green); color: var(--color-primary); }
+html[data-public-theme='dark'] .landing-process-grid li { background: transparent; }
+
+/* 6. Dark mode: remaining light boxes and faint text */
+html[data-public-theme='dark'] .landing-demo-note { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); border-left-color: var(--color-secondary); }
+html[data-public-theme='dark'] .management-login-icon.staff,
+html[data-public-theme='dark'] .demo-pill { background: var(--color-soft-green); color: var(--color-warning); }
+html[data-public-theme='dark'] .form-success,
+html[data-public-theme='dark'] .admin-notice.success { background: var(--color-success-soft); color: var(--color-success); border-color: var(--color-border); }
+html[data-public-theme='dark'] .form-error,
+html[data-public-theme='dark'] .admin-notice.error,
+html[data-public-theme='dark'] .admin-form-error { background: var(--color-danger-soft); color: var(--color-danger); border-color: var(--color-border); }

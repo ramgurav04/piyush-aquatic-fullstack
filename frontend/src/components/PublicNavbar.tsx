@@ -39,9 +39,9 @@ export const PublicNavbar: React.FC = () => {
         <Link to="/#process" onClick={() => setMenuOpen(false)}>How it works</Link>
         <Link to="/#about" onClick={() => setMenuOpen(false)}>Our farm</Link>
         <Link to="/#enquiry" onClick={() => setMenuOpen(false)}>Enquire</Link>
-        <ThemeToggle showLabel />
         <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
         <Link to="/signup" className="nav-cta" onClick={() => setMenuOpen(false)}>Create account</Link>
+        <ThemeToggle showLabel />
       </nav>
     </header>
   );
