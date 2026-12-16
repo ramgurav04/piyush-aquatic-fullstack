@@ -3,7 +3,6 @@ import { ArrowRight, Fish, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiConfig } from '@/services/apiConfig';
 import { getWhatsAppUrl } from '@/utils/whatsapp';
-
 const currentYear = new Date().getFullYear();
 const whatsAppUrl = getWhatsAppUrl(apiConfig.whatsappNumber, 'Hello Piyush Aquatic, I would like to ask about your fish collection.');
 
@@ -11,8 +10,9 @@ export const PublicFooter: React.FC = () => (
   <footer className="public-footer" id="contact">
     <div className="footer-main">
       <div>
-        <div className="footer-brand"><Fish size={23} /> Piyush Aquatic</div>
-        <p>Freshwater ornamental fish from Dabhil, Ratnagiri.</p>
+        <div className="footer-brand"> <Fish size={23} /> Piyush Aquatic </div>
+        {/* management login path */}
+        <p>Freshwater ornamental fish from Dabhil, Ratnagiri. <Link to="/management/login"><ArrowRight size={14}></ArrowRight></Link></p>
         <span className="demo-note">
           {apiConfig.isMockMode ? 'Demo storefront: catalogue and account data are sample records.' : 'Availability and pricing are confirmed directly by the farm.'}
         </span>
@@ -30,7 +30,6 @@ export const PublicFooter: React.FC = () => (
         <Link to="/#process">How it works</Link>
         <Link to="/#about">Our farm</Link>
         <Link to="/login">Customer login</Link>
-        <Link to="/management/login">Management login</Link>
       </nav>
     </div>
     <div className="footer-bottom">&copy; {currentYear} Piyush Aquatic. Catalogue enquiries only; no online payment is collected.</div>

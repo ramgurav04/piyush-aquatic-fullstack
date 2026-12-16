@@ -9,20 +9,20 @@ export const internalDemoAccounts: Record<'ADMIN' | 'STAFF', DemoAccount> = {
   ADMIN: {
     user: {
       id: 'demo-admin',
-      name: 'Ram Prakash Gurav',
-      email: 'admin@piyushaquatic.com',
+      name: 'Piyush Thasale',
+      email: 'admin@gmail.com',
       role: 'ADMIN',
     },
-    password: 'AdminDemo123!',
+    password: 'admin@123',
   },
   STAFF: {
     user: {
       id: 'demo-staff',
-      name: 'Farm Supervisor',
-      email: 'staff@piyushaquatic.com',
+      name: '',
+      email: 'staff@gmail.com',
       role: 'STAFF',
     },
-    password: 'StaffDemo123!',
+    password: 'staff@123',
   },
 };
 
